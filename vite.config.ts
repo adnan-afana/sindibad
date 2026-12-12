@@ -10,7 +10,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     assetsDir: 'static',
-    // two pages: the site and the Order page
-    rollupOptions: { input: { main: resolve(__dirname, 'index.html'), order: resolve(__dirname, 'order.html') } },
+    // pages: the site, the Order page and Our Story
+    rollupOptions: { input: { main: resolve(__dirname, 'index.html'), order: resolve(__dirname, 'order.html'), story: resolve(__dirname, 'story.html') } },
   },
 })
