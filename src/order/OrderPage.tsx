@@ -58,6 +58,7 @@ export default function OrderPage() {
   const [open, setOpen] = useState(false)
   const [picking, setPicking] = useState<{ item: MenuItem; note?: string; editKey?: string } | null>(null)
   const [note, setNote] = useState('')
+  const [noteOpen, setNoteOpen] = useState(false)
   const [active, setActive] = useState(menu[0].id)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -373,7 +374,7 @@ export default function OrderPage() {
           <div className="op-body" ref={cartSheet.body} onScroll={cartSheet.onScroll}>
             {people.map((g) => (
             <div key={g.who || '-'} className="op-person">
-            {people.length > 1 || g.who ? (
+            {people.length > 1 ? (
               <h3 className="op-person__head"><span>{g.who || 'Not assigned'}</span><span>{money(g.lines.reduce((s, l) => s + l.total, 0))}</span></h3>
             ) : null}
             <ul className="op-lines">
@@ -403,31 +404,27 @@ export default function OrderPage() {
                 <input value={table} maxLength={10} inputMode="numeric" onChange={(e) => setTable(e.target.value)} placeholder="e.g. 7" />
               </label>
             )}
-            <label className="op-note">
-              <span>Note for the kitchen (optional)</span>
-              <textarea value={note} maxLength={300} rows={2} onChange={(e) => setNote(e.target.value)} placeholder="Extra garlic sauce, no onions…" />
-            </label>
+            {/* the note stays out of the way until someone wants it */}
+            {noteOpen || note ? (
+              <textarea className="op-note-box" value={note} maxLength={300} rows={2} autoFocus={noteOpen && !note}
+                onChange={(e) => setNote(e.target.value)} placeholder="Note for the kitchen" aria-label="Note for the kitchen" />
+            ) : (
+              <button type="button" className="op-add-note" onClick={() => setNoteOpen(true)}>+ Add a note</button>
+            )}
           </div>
           {/* always visible: total + pay, no scrolling needed */}
           <div className="op-foot-bar">
-            <p className="op-fulfil">
-              <strong>{modeLabel}</strong> · {when === 'asap' ? `ready in about ${readyIn(mode)} min` : slotText(when, mode)}
-              <button type="button" className="op-line__edit" onClick={() => setPanel('when')}>Change</button>
-            </p>
-            {mode === 'delivery' && fee === 0 && count > 0 && (
-              <p className="op-fulfil">You’ll enter your delivery address at payment.</p>
-            )}
+            <button type="button" className="op-fulfil" onClick={() => setPanel('when')} aria-label={`${modeLabel}, ${whenLabel}. Change`}>
+              <span>{modeLabel} · {whenLabel}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+            </button>
             {fee > 0 && (
-              <div className="op-sum op-sum--small"><span>Delivery fee <small>· address at payment</small></span><span>{money(fee)}</span></div>
+              <div className="op-sum op-sum--small"><span>Delivery</span><span>{money(fee)}</span></div>
             )}
-            <div className="op-sum">
-              <span>{fee ? 'Total' : 'Subtotal'} <small>· tax added at payment</small></span><strong>{money(total)}</strong>
-            </div>
             {error && <p className="op-error" role="alert">{error} <a href={contact.phoneHref}>{contact.phone}</a></p>}
             <button type="button" className="order-button op-pay" onClick={checkout} disabled={busy}>
-              {busy ? 'Opening secure payment…' : `Pay ${money(total)} securely`}
+              {busy ? 'Opening payment…' : `Pay ${money(total)}`}
             </button>
-            <p className="op-secure">Card, Apple Pay or Google Pay · secured by Stripe</p>
           </div>
           </>
         )}

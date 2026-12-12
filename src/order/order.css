@@ -425,3 +425,16 @@
 .op-group-rules { margin: 0; text-align: center; font-size: 14px; color: var(--sb-ember); }
 .op-sheet__add:disabled { opacity: 0.5; cursor: not-allowed; }
 }
+
+/* lighter cart */
+@layer components {
+.op-add-note { align-self: flex-start; margin-top: 14px; padding: 0; border: 0; background: none; color: var(--ink-soft); font: 600 14px var(--sans); cursor: pointer; }
+.op-add-note:hover { color: var(--sb-cream); }
+.op-note-box { width: 100%; margin-top: 14px; resize: vertical; border-radius: 10px; border: 1px solid var(--sb-line-dark); background: #2a2622; color: var(--sb-cream); padding: 10px 12px; font: 15px var(--sans); }
+button.op-fulfil {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0; border: 0; background: none;
+  color: var(--ink-soft); font: 14px var(--sans); cursor: pointer; text-align: start;
+}
+button.op-fulfil:hover { color: var(--sb-cream); }
+button.op-fulfil svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+}
