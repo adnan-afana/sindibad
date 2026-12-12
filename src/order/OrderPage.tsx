@@ -320,7 +320,6 @@ export default function OrderPage() {
         {menu.map((c) => (
           <section key={c.id} id={c.id} className="op-cat" aria-labelledby={`${c.id}-t`}>
             <h2 id={`${c.id}-t`}>{c.title}</h2>
-            {c.note && <p className="op-cat__note">{c.note}</p>}
             <div className="op-grid">
               {c.items.map((item) => {
                   const n = qtyOf[item.id] ?? 0
@@ -424,6 +423,9 @@ export default function OrderPage() {
               <strong>{modeLabel}</strong> · {when === 'asap' ? `ready in about ${readyIn(mode)} min` : slotText(when, mode)}
               <button type="button" className="op-line__edit" onClick={() => setPanel('when')}>Change</button>
             </p>
+            {mode === 'delivery' && fee === 0 && count > 0 && (
+              <p className="op-fulfil">You’ll enter your delivery address at payment.</p>
+            )}
             {fee > 0 && (
               <div className="op-sum op-sum--small"><span>Delivery fee <small>· address at payment</small></span><span>{money(fee)}</span></div>
             )}
@@ -652,7 +654,7 @@ function WhenSheet({ mode, setMode, when, asapOk, slots, onClose, onPick }: {
           <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} className={mode === m.id ? 'is-on' : ''} onClick={() => setMode(m.id)}>{m.label}</button>
         ))}
       </div>
-      {mode === 'delivery' && <p className="op-sheet__desc">Delivery fee {money(ordering.deliveryFee)}. You’ll enter your address at payment.</p>}
+      {mode === 'delivery' && <p className="op-sheet__desc">{ordering.deliveryFee > 0 ? `Delivery fee ${money(ordering.deliveryFee)}. ` : ''}You’ll enter your address at payment.</p>}
       {mode === 'dinein' && <p className="op-sheet__desc">Order and pay now; we’ll bring it to your table when it’s ready.</p>}
       <div className="op-when">
         <label className={`op-choice ${!asapOk ? 'is-disabled' : ''}`}>
