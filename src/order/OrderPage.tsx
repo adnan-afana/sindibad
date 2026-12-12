@@ -3,8 +3,13 @@ import { assets, imageSize } from '../data/scene'
 import { contact } from '../data/sections'
 import { findItem, imageOf, menu, money, priceLine, type MenuItem, type Selection } from '../data/menu'
 import { openStatus } from '../lib/opening-hours'
+import { orderSlots, slotText } from '../lib/order-times'
+import { ordering, readyIn, type OrderMode } from '../data/ordering'
+import { catering } from '../data/sections'
 
-interface CartLine { key: string; id: string; qty: number; sel: Selection }
+/** who: the person this dish is for, in a group order */
+interface CartLine { key: string; id: string; qty: number; sel: Selection; who?: string }
+interface Group { on: boolean; people: string[]; current: string }
 
 const STORE = 'sindibad-cart-v1'
 const loadCart = (): CartLine[] => {
@@ -15,7 +20,12 @@ const loadCart = (): CartLine[] => {
     return []
   }
 }
-const lineKey = (id: string, sel: Selection) => `${id}|${JSON.stringify(sel)}`
+const lineKey = (id: string, sel: Selection, who?: string) => `${id}|${JSON.stringify(sel)}${who ? `|${who}` : ''}`
+const load = <T,>(k: string, fallback: T): T => {
+  try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : fallback } catch { return fallback }
+}
+const save = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* private mode */ } }
+const NO_GROUP: Group = { on: false, people: [], current: '' }
 /** Default selection: first choice of every "pick one" option, no extras. */
 /** Drop empty extras so "no extras" always matches the same cart line. */
 const clean = (raw: Selection): Selection =>
@@ -52,6 +62,23 @@ export default function OrderPage() {
   const [bump, setBump] = useState(0)
   const [navOpen, setNavOpen] = useState(false)
   const [status, setStatus] = useState(openStatus)
+  // how and when: pickup / delivery / dine-in, ASAP or a scheduled time
+  const [mode, setMode] = useState<OrderMode>(() => load<OrderMode>('sindibad-mode', 'pickup'))
+  const [when, setWhen] = useState('asap')
+  const [table, setTable] = useState('')
+  const [group, setGroup] = useState<Group>(() => (paid ? NO_GROUP : load<Group>('sindibad-group', NO_GROUP)))
+  const [panel, setPanel] = useState<null | 'when' | 'group' | 'catering'>(null)
+  useEffect(() => save('sindibad-mode', mode), [mode])
+  useEffect(() => save('sindibad-group', group), [group])
+  const slots = useMemo(() => orderSlots(mode), [mode, status]) // eslint-disable-line react-hooks/exhaustive-deps
+  // ASAP only while the kitchen is open and can still finish before closing
+  const asapOk = status.open && slots[0]?.slots.length > 0 && slots[0].label === 'Today'
+  useEffect(() => {
+    const all = slots.flatMap((d) => d.slots.map((x) => x.value))
+    if (when === 'asap' ? !asapOk : !all.includes(when)) setWhen(asapOk ? 'asap' : all[0] ?? 'asap')
+  }, [slots, asapOk, when])
+  const whenLabel = when === 'asap' ? `ASAP · ${readyIn(mode)} min` : slotText(when, mode) || 'Choose a time'
+  const modeLabel = ordering.modes.find((m) => m.id === mode)!.label
   useEffect(() => {
     const id = window.setInterval(() => setStatus(openStatus()), 60_000)
     return () => window.clearInterval(id)
@@ -65,19 +92,20 @@ export default function OrderPage() {
     if (paid) history.replaceState(null, '', location.pathname)
   }, [paid])
 
+  const who = group.on && group.current ? group.current : undefined
   const add = useCallback((item: MenuItem, raw: Selection, qty = 1) => {
     const sel = clean(raw)
-    const key = lineKey(item.id, sel)
+    const key = lineKey(item.id, sel, who)
     setCart((c) => {
       const i = c.findIndex((l) => l.key === key)
-      if (i < 0) return [...c, { key, id: item.id, qty, sel }]
+      if (i < 0) return [...c, { key, id: item.id, qty, sel, ...(who ? { who } : {}) }]
       const next = [...c]
       next[i] = { ...next[i], qty: Math.min(30, next[i].qty + qty) }
       return next
     })
     setBump((b) => b + 1)
     setError('')
-  }, [])
+  }, [who])
   /** − on a card: takes one off the most recently added version of that dish */
   const removeOne = (id: string) => setCart((c) => {
     const i = c.map((l) => l.id).lastIndexOf(id)
@@ -90,13 +118,14 @@ export default function OrderPage() {
   /** Edit one version of a dish: it keeps its place in the order (merges if it now matches another version). */
   const replaceLine = (oldKey: string, item: MenuItem, raw: Selection, qty: number) => {
     const sel = clean(raw)
-    const key = lineKey(item.id, sel)
     setCart((c) => {
       const at = c.findIndex((l) => l.key === oldKey)
+      const lw = c[at]?.who
+      const key = lineKey(item.id, sel, lw)
       const rest = c.filter((l) => l.key !== oldKey)
       const same = rest.findIndex((l) => l.key === key)
       if (same >= 0) { rest[same] = { ...rest[same], qty: Math.min(30, rest[same].qty + qty) }; return rest }
-      rest.splice(at < 0 ? rest.length : at, 0, { key, id: item.id, qty, sel })
+      rest.splice(at < 0 ? rest.length : at, 0, { key, id: item.id, qty, sel, ...(lw ? { who: lw } : {}) })
       return rest
     })
   }
@@ -113,6 +142,16 @@ export default function OrderPage() {
   // how many of each dish are already in the order (all option variants together)
   const qtyOf = useMemo(() => cart.reduce<Record<string, number>>((m, l) => ({ ...m, [l.id]: (m[l.id] ?? 0) + l.qty }), {}), [cart])
   const subtotal = priced.reduce((s, l) => s + l.total, 0)
+  const fee = mode === 'delivery' && count > 0 ? ordering.deliveryFee : 0
+  const total = subtotal + fee
+  // the order split by person when it is a group order
+  const people = useMemo(() => {
+    if (!priced.some((l) => l.who)) return [{ who: '', lines: priced }]
+    const names = [...group.people, ...priced.map((l) => l.who ?? '').filter((n) => n && !group.people.includes(n))]
+    const out = names.map((n) => ({ who: n, lines: priced.filter((l) => l.who === n) }))
+    out.push({ who: '', lines: priced.filter((l) => !l.who) })
+    return out.filter((g) => g.lines.length)
+  }, [priced, group.people])
 
   // category tabs follow the scroll
   const tabsRef = useRef<HTMLDivElement>(null)
@@ -151,10 +190,10 @@ export default function OrderPage() {
 
   // lock the page behind the cart / options sheet
   useEffect(() => {
-    document.documentElement.style.overflow = open || picking ? 'hidden' : ''
-  }, [open, picking])
+    document.documentElement.style.overflow = open || picking || panel ? 'hidden' : ''
+  }, [open, picking, panel])
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); setPicking(null) } }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); setPicking(null); setPanel(null) } }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
@@ -166,7 +205,11 @@ export default function OrderPage() {
       const r = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ lines: cart.map(({ id, qty, sel }) => ({ id, qty, sel })), note }),
+        body: JSON.stringify({
+          lines: cart.map(({ id, qty, sel, who }) => ({ id, qty, sel, who })),
+          note,
+          fulfillment: { mode, when, table: mode === 'dinein' ? table : '' },
+        }),
       })
       const data = await r.json().catch(() => ({}))
       if (r.ok && data.url) {
@@ -175,7 +218,9 @@ export default function OrderPage() {
       }
       setError(data.error === 'payments-not-configured'
         ? 'Online payment is opening soon. For now, please call us to place this order.'
-        : 'We couldn’t start the payment. Please try again, or call us to order.')
+        : data.error === 'closed' || data.error === 'bad-time'
+          ? 'That time isn’t available any more. Tap “Change” to pick another time.'
+          : 'We couldn’t start the payment. Please try again, or call us to order.')
     } catch {
       setError('We couldn’t reach the payment page. Check your connection, or call us to order.')
     }
@@ -222,8 +267,44 @@ export default function OrderPage() {
       {/* one quiet line: pickup + live open/closed, so the menu starts at the top of the screen */}
       <p className={`op-status ${status.open ? 'is-open' : 'is-closed'}`} role="status">
         <span className="op-status__dot" aria-hidden="true" />
-        <span>Pickup · {status.label}{status.detail ? ` ${status.detail}` : ''}</span>
+        <span>{modeLabel} · {status.label}{status.detail ? ` ${status.detail}` : ''}</span>
       </p>
+
+      {/* how, when, group, catering */}
+      <div className="op-tools">
+        <div className="op-seg" role="radiogroup" aria-label="How do you want it?">
+          {ordering.modes.map((m) => (
+            <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} className={mode === m.id ? 'is-on' : ''} onClick={() => setMode(m.id)}>
+              {m.label}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="op-chip" onClick={() => setPanel('when')} aria-label={`Ready time: ${whenLabel}. Change`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
+          <span>{whenLabel}</span>
+          <svg className="op-chip__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+        </button>
+        <button type="button" className={`op-chip ${group.on ? 'is-on' : ''}`} onClick={() => setPanel('group')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0" /><circle cx="16.5" cy="9.5" r="2.4" /><path d="M15.5 14.2a4.6 4.6 0 0 1 5 4.8" /></svg>
+          <span>{group.on ? `Group order · ${group.people.length}` : 'Group order'}</span>
+        </button>
+        <button type="button" className="op-chip" onClick={() => setPanel('catering')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h16M5.5 16a6.5 6.5 0 0 1 13 0M12 7.5V6M10.5 6h3M3 19h18" /></svg>
+          <span>Catering &amp; Events</span>
+        </button>
+      </div>
+
+      {/* group order: who the next dish is for */}
+      {group.on && (
+        <div className="op-who" role="radiogroup" aria-label="Adding dishes for">
+          <span className="op-who__label">Adding for</span>
+          {group.people.map((n) => (
+            <button key={n} type="button" role="radio" aria-checked={group.current === n} className={group.current === n ? 'is-on' : ''}
+              onClick={() => setGroup((g) => ({ ...g, current: n }))}>{n}</button>
+          ))}
+          <button type="button" className="op-who__add" onClick={() => setPanel('group')} aria-label="Add a person">+ Person</button>
+        </div>
+      )}
       <h1 className="visually-hidden">Order online — Sindibad BBQ &amp; Grill</h1>
 
       <nav className="op-tabs" ref={tabsRef} aria-label="Menu categories">
@@ -283,7 +364,7 @@ export default function OrderPage() {
         <button type="button" className="op-float" onClick={() => setOpen(true)}>
           <span className="op-float__count">{count}</span>
           View your order
-          <span className="op-float__total">{money(subtotal)}</span>
+          <span className="op-float__total">{money(total)}</span>
         </button>
       )}
 
@@ -300,8 +381,13 @@ export default function OrderPage() {
         ) : (
           <>
           <div className="op-body" ref={cartSheet.body} onScroll={cartSheet.onScroll}>
+            {people.map((g) => (
+            <div key={g.who || '-'} className="op-person">
+            {people.length > 1 || g.who ? (
+              <h3 className="op-person__head"><span>{g.who || 'Not assigned'}</span><span>{money(g.lines.reduce((s, l) => s + l.total, 0))}</span></h3>
+            ) : null}
             <ul className="op-lines">
-              {priced.map((l) => (
+              {g.lines.map((l) => (
                 <li key={l.key}>
                   <div className="op-line__text">
                     <strong>{l.item.name}</strong>
@@ -319,19 +405,34 @@ export default function OrderPage() {
                 </li>
               ))}
             </ul>
+            </div>
+            ))}
+            {mode === 'dinein' && (
+              <label className="op-note">
+                <span>Table number (optional)</span>
+                <input value={table} maxLength={10} inputMode="numeric" onChange={(e) => setTable(e.target.value)} placeholder="e.g. 7" />
+              </label>
+            )}
             <label className="op-note">
               <span>Note for the kitchen (optional)</span>
-              <textarea value={note} maxLength={300} rows={2} onChange={(e) => setNote(e.target.value)} placeholder="Extra garlic sauce, pickup time…" />
+              <textarea value={note} maxLength={300} rows={2} onChange={(e) => setNote(e.target.value)} placeholder="Extra garlic sauce, no onions…" />
             </label>
           </div>
           {/* always visible: total + pay, no scrolling needed */}
           <div className="op-foot-bar">
+            <p className="op-fulfil">
+              <strong>{modeLabel}</strong> · {when === 'asap' ? `ready in about ${readyIn(mode)} min` : slotText(when, mode)}
+              <button type="button" className="op-line__edit" onClick={() => setPanel('when')}>Change</button>
+            </p>
+            {fee > 0 && (
+              <div className="op-sum op-sum--small"><span>Delivery fee <small>· address at payment</small></span><span>{money(fee)}</span></div>
+            )}
             <div className="op-sum">
-              <span>Subtotal <small>· tax added at payment</small></span><strong>{money(subtotal)}</strong>
+              <span>{fee ? 'Total' : 'Subtotal'} <small>· tax added at payment</small></span><strong>{money(total)}</strong>
             </div>
             {error && <p className="op-error" role="alert">{error} <a href={contact.phoneHref}>{contact.phone}</a></p>}
             <button type="button" className="order-button op-pay" onClick={checkout} disabled={busy}>
-              {busy ? 'Opening secure payment…' : `Pay ${money(subtotal)} securely`}
+              {busy ? 'Opening secure payment…' : `Pay ${money(total)} securely`}
             </button>
             <p className="op-secure">Card, Apple Pay or Google Pay · secured by Stripe</p>
           </div>
@@ -348,6 +449,30 @@ export default function OrderPage() {
           onAdd={(sel, qty) => { add(picking.item, sel, qty); setPicking(null) }}
           onUpdate={(oldKey, sel, qty) => { replaceLine(oldKey, picking.item, sel, qty); setPicking(null) }} />
       )}
+
+      {panel === 'when' && (
+        <WhenSheet mode={mode} setMode={setMode} when={when} asapOk={asapOk} slots={slots} onClose={() => setPanel(null)}
+          onPick={(v) => { setWhen(v); setPanel(null) }} />
+      )}
+      {panel === 'group' && (
+        <GroupSheet group={group} onClose={() => setPanel(null)}
+          onChange={(g) => {
+            setGroup(g)
+            // ending a group order keeps the dishes, just without names
+            if (!g.on) setCart((c) => {
+              const out: CartLine[] = []
+              for (const l of c) {
+                const key = lineKey(l.id, l.sel)
+                const same = out.find((x) => x.key === key)
+                if (same) same.qty = Math.min(30, same.qty + l.qty)
+                else out.push({ key, id: l.id, qty: l.qty, sel: l.sel })
+              }
+              return out
+            })
+          }}
+          count={(n) => cart.filter((l) => l.who === n).reduce((s, l) => s + l.qty, 0)} />
+      )}
+      {panel === 'catering' && <CateringSheet onClose={() => setPanel(null)} />}
     </div>
   )
 }
@@ -437,7 +562,7 @@ function ItemSheet({ item, note, editKey, lines, onClose, onAdd, onUpdate, onSet
                     <li key={l.key} ref={open ? rowRef : undefined} className={open ? 'is-editing' : ''}>
                       <div className="op-versions__row">
                         <div className="op-versions__text">
-                          <strong>{variantLabel(item, l.sel)}</strong>
+                          <strong>{l.who ? `${l.who} · ` : ''}{variantLabel(item, l.sel)}</strong>
                           <span>{money(priceLine(item, l.sel).unit)} each</span>
                         </div>
                         <div className="op-qty">
@@ -487,5 +612,132 @@ function ItemSheet({ item, note, editKey, lines, onClose, onAdd, onUpdate, onSet
         )}
       </div>
     </>
+  )
+}
+
+/** A plain bottom sheet (full screen when its content needs it). */
+function Panel({ title, onClose, children, foot }: { title: string; onClose: () => void; children: React.ReactNode; foot?: React.ReactNode }) {
+  const sheet = useFullSheet(true, [title])
+  return (
+    <>
+      <div className="op-scrim op-scrim--top is-open" onClick={onClose} aria-hidden="true" />
+      <div className={`op-sheet ${sheet.full ? 'is-full' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
+        <div className="op-cart__head">
+          <h2>{title}</h2>
+          <button type="button" className="op-x" onClick={onClose} aria-label="Close">×</button>
+        </div>
+        <div className="op-body" ref={sheet.body} onScroll={sheet.onScroll}>{children}</div>
+        {foot && <div className="op-sheet__foot">{foot}</div>}
+      </div>
+    </>
+  )
+}
+
+/** Pickup / delivery / dine-in and the ready time: ASAP by default, or a scheduled slot. */
+function WhenSheet({ mode, setMode, when, asapOk, slots, onClose, onPick }: {
+  mode: OrderMode; setMode: (m: OrderMode) => void; when: string; asapOk: boolean
+  slots: ReturnType<typeof orderSlots>; onClose: () => void; onPick: (v: string) => void
+}) {
+  const startDay = slots.find((d) => d.slots.some((x) => x.value === when))?.id ?? slots[0]?.id
+  const [day, setDay] = useState(startDay)
+  const d = slots.find((x) => x.id === day) ?? slots[0]
+  const [schedule, setSchedule] = useState(when !== 'asap' || !asapOk)
+  const [slot, setSlot] = useState(when !== 'asap' ? when : d?.slots[0]?.value ?? '')
+  const word = mode === 'delivery' ? 'Delivered' : mode === 'dinein' ? 'Ready at your table' : 'Ready for pickup'
+  return (
+    <Panel title="When do you want it?" onClose={onClose}
+      foot={<button type="button" className="order-button op-sheet__add" disabled={schedule && !slot} onClick={() => onPick(schedule ? slot : 'asap')}>Done</button>}>
+      <div className="op-seg op-seg--wide" role="radiogroup" aria-label="How do you want it?">
+        {ordering.modes.map((m) => (
+          <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} className={mode === m.id ? 'is-on' : ''} onClick={() => setMode(m.id)}>{m.label}</button>
+        ))}
+      </div>
+      {mode === 'delivery' && <p className="op-sheet__desc">Delivery fee {money(ordering.deliveryFee)}. You’ll enter your address at payment.</p>}
+      {mode === 'dinein' && <p className="op-sheet__desc">Order and pay now; we’ll bring it to your table when it’s ready.</p>}
+      <div className="op-when">
+        <label className={`op-choice ${!asapOk ? 'is-disabled' : ''}`}>
+          <input type="radio" name="when" checked={!schedule} disabled={!asapOk} onChange={() => setSchedule(false)} />
+          <span>As soon as possible<small>{asapOk ? `${word} in about ${readyIn(mode)} min` : 'We’re closed right now — pick a time below'}</small></span>
+        </label>
+        <label className="op-choice">
+          <input type="radio" name="when" checked={schedule} disabled={!slots.length} onChange={() => setSchedule(true)} />
+          <span>Schedule for later<small>{slots.length ? 'Pick a day and time' : 'No times available'}</small></span>
+        </label>
+      </div>
+      {schedule && d && (
+        <div className="op-slots">
+          {slots.length > 1 && (
+            <div className="op-seg op-seg--wide" role="radiogroup" aria-label="Day">
+              {slots.map((x) => (
+                <button key={x.id} type="button" role="radio" aria-checked={x.id === d.id} className={x.id === d.id ? 'is-on' : ''}
+                  onClick={() => { setDay(x.id); setSlot(x.slots[0].value) }}>{x.label}</button>
+              ))}
+            </div>
+          )}
+          <div className="op-slots__grid" role="radiogroup" aria-label="Time">
+            {d.slots.map((x) => (
+              <button key={x.value} type="button" role="radio" aria-checked={slot === x.value} className={slot === x.value ? 'is-on' : ''} onClick={() => setSlot(x.value)}>{x.label}</button>
+            ))}
+          </div>
+        </div>
+      )}
+    </Panel>
+  )
+}
+
+/** Group order on one phone: add everyone's name, then each dish goes under whoever is selected. */
+function GroupSheet({ group, onClose, onChange, count }: { group: Group; onClose: () => void; onChange: (g: Group) => void; count: (name: string) => number }) {
+  const [name, setName] = useState('')
+  const addPerson = () => {
+    const n = name.trim().slice(0, 24)
+    if (!n || group.people.includes(n)) { setName(''); return }
+    onChange({ on: true, people: [...group.people, n], current: n })
+    setName('')
+  }
+  return (
+    <Panel title="Group order" onClose={onClose}
+      foot={group.on ? (
+        <>
+          <button type="button" className="op-btn-ghost" onClick={() => { onChange(NO_GROUP); onClose() }}>End group order</button>
+          <button type="button" className="order-button op-sheet__add" onClick={onClose}>Back to the menu</button>
+        </>
+      ) : undefined}>
+      <p className="op-sheet__desc">Ordering for a few people? Add everyone’s name, then pick a name before adding their dishes. Your order shows each person’s food and total, and the kitchen packs it by name. One person pays at the end.</p>
+      {group.people.length > 0 && (
+        <ul className="op-people">
+          {group.people.map((n) => (
+            <li key={n}>
+              <span>{n}</span>
+              <small>{count(n) ? `${count(n)} item${count(n) > 1 ? 's' : ''}` : 'Nothing yet'}</small>
+              <button type="button" className="op-line__edit" aria-label={`Remove ${n}`}
+                onClick={() => {
+                  const people = group.people.filter((x) => x !== n)
+                  onChange(people.length ? { on: true, people, current: group.current === n ? people[0] : group.current } : NO_GROUP)
+                }}>Remove</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form className="op-people__add" onSubmit={(e) => { e.preventDefault(); addPerson() }}>
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={24} placeholder={group.people.length ? 'Add another name' : 'Your name'} aria-label="Name" />
+        <button type="submit" className="order-button" disabled={!name.trim()}>{group.on ? 'Add' : 'Start'}</button>
+      </form>
+    </Panel>
+  )
+}
+
+function CateringSheet({ onClose }: { onClose: () => void }) {
+  return (
+    <Panel title="Catering & Events" onClose={onClose}
+      foot={(
+        <>
+          <a className="op-btn-ghost" href={catering.secondary.href}>{catering.secondary.label}</a>
+          <a className="order-button op-sheet__add" href={catering.cta.href}>{catering.cta.label}</a>
+        </>
+      )}>
+      <p className="op-sheet__desc">{catering.copy}</p>
+      <ul className="op-tags">{catering.tags.map((t) => <li key={t}>{t}</li>)}</ul>
+      <p className="op-sheet__desc">Tell us the date, how many guests and what you’d like — we’ll put together trays and a price for you.</p>
+    </Panel>
   )
 }
