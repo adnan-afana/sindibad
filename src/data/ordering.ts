@@ -13,6 +13,9 @@ export const ordering = {
   deliveryFee: 0,
   /** scheduled orders: slots every N minutes, up to this many days ahead (0 = today only) */
   slotMinutes: 15,
+  /** PLACEHOLDER — the AI ordering assistant the group-order link / QR code opens (gets ?group=…&host=…).
+   *  Empty = the link opens this order page. */
+  groupInviteUrl: '',
   daysAhead: 1,
   modes: [
     { id: 'pickup', label: 'Pickup' },
