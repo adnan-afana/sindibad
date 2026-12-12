@@ -267,34 +267,25 @@ export default function OrderPage() {
         </div>
       )}
 
-      {/* one quiet line: pickup + live open/closed, so the menu starts at the top of the screen */}
-      <p className={`op-status ${status.open ? 'is-open' : 'is-closed'}`} role="status">
-        <span className="op-status__dot" aria-hidden="true" />
-        <span>{modeLabel} · {status.label}{status.detail ? ` ${status.detail}` : ''}</span>
-      </p>
-
-      {/* how, when, group, catering */}
+      {/* one calm row: how + when in a single button (opens the chooser), group and catering as quiet links */}
       <div className="op-tools">
-        <div className="op-seg" role="radiogroup" aria-label="How do you want it?">
-          {ordering.modes.map((m) => (
-            <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} className={mode === m.id ? 'is-on' : ''} onClick={() => setMode(m.id)}>
-              {m.label}
-            </button>
-          ))}
+        <button type="button" className={`op-when-btn ${status.open ? 'is-open' : 'is-closed'}`} onClick={() => setPanel('when')}
+          aria-label={`${modeLabel}, ${whenLabel}. ${status.label}. Change`}>
+          <span className="op-status__dot" aria-hidden="true" />
+          <span><strong>{modeLabel}</strong> · {whenLabel}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+        </button>
+        {!status.open && <span className="op-closed">{status.label} · {status.detail}</span>}
+        <div className="op-links">
+          <button type="button" className={group.on ? 'is-on' : ''} onClick={() => setPanel('group')} aria-label="Group order">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0" /><circle cx="16.5" cy="9.5" r="2.4" /><path d="M15.5 14.2a4.6 4.6 0 0 1 5 4.8" /></svg>
+            <span>{group.on ? `Group · ${group.people.length}${group.closesAt ? ` · ${closesIn(group.closesAt)}` : ''}` : 'Group order'}</span>
+          </button>
+          <button type="button" onClick={() => setPanel('catering')} aria-label="Catering and events">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h16M5.5 16a6.5 6.5 0 0 1 13 0M12 7.5V6M10.5 6h3M3 19h18" /></svg>
+            <span>Catering</span>
+          </button>
         </div>
-        <button type="button" className="op-chip" onClick={() => setPanel('when')} aria-label={`Ready time: ${whenLabel}. Change`}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
-          <span>{whenLabel}</span>
-          <svg className="op-chip__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
-        </button>
-        <button type="button" className={`op-chip ${group.on ? 'is-on' : ''}`} onClick={() => setPanel('group')}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0" /><circle cx="16.5" cy="9.5" r="2.4" /><path d="M15.5 14.2a4.6 4.6 0 0 1 5 4.8" /></svg>
-          <span>{group.on ? `Group order · ${group.people.length}${group.closesAt ? ` · ${closesIn(group.closesAt)}` : ''}` : 'Group order'}</span>
-        </button>
-        <button type="button" className="op-chip" onClick={() => setPanel('catering')}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h16M5.5 16a6.5 6.5 0 0 1 13 0M12 7.5V6M10.5 6h3M3 19h18" /></svg>
-          <span>Catering &amp; Events</span>
-        </button>
       </div>
 
       <h1 className="visually-hidden">Order online — Sindibad BBQ &amp; Grill</h1>
@@ -827,13 +818,11 @@ function CateringSheet({ onClose }: { onClose: () => void }) {
     <Panel title="Catering & Events" onClose={onClose}
       foot={(
         <>
-          <a className="op-btn-ghost" href={catering.secondary.href}>{catering.secondary.label}</a>
-          <a className="order-button op-sheet__add" href={catering.cta.href}>{catering.cta.label}</a>
+          <a className="op-btn-ghost" href={catering.secondary.href}>Email</a>
+          <a className="order-button op-sheet__add" href={catering.cta.href}>Call us</a>
         </>
       )}>
-      <p className="op-sheet__desc">{catering.copy}</p>
-      <ul className="op-tags">{catering.tags.map((t) => <li key={t}>{t}</li>)}</ul>
-      <p className="op-sheet__desc">Tell us the date, how many guests and what you’d like — we’ll put together trays and a price for you.</p>
+      <p className="op-sheet__desc">Office lunches, weddings, family gatherings — we bring the grill to you. Tell us the date and how many guests.</p>
     </Panel>
   )
 }

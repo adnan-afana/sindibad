@@ -450,3 +450,44 @@ button.op-fulfil svg { width: 16px; height: 16px; fill: none; stroke: currentCol
 .op-time .op-time__chev { right: 16px; color: var(--ink-soft); }
 .op-time__hint { margin: -4px 0 0; font-size: 13px; color: var(--ink-soft); }
 }
+
+/* calmer top row */
+@layer components {
+.op-tools { padding-top: 16px; padding-bottom: 6px; gap: 14px; }
+.op-when-btn {
+  flex: none; display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px 0 16px;
+  border-radius: 999px; border: 1px solid var(--sb-line-dark); background: #2a2622; color: var(--ink-soft);
+  font: 15px var(--sans); cursor: pointer; white-space: nowrap;
+}
+.op-when-btn strong { color: var(--sb-cream); font-weight: 600; }
+.op-when-btn:hover { border-color: var(--ink-soft); }
+.op-when-btn > svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.op-when-btn.is-closed .op-status__dot { background: var(--sb-ember); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sb-ember) 25%, transparent); }
+.op-closed { flex: none; font-size: 13px; color: var(--sb-ember); white-space: nowrap; }
+.op-links { flex: none; margin-inline-start: auto; display: flex; gap: 4px; }
+.op-links button {
+  display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 10px; border: 0; border-radius: 8px;
+  background: none; color: var(--ink-soft); font: 600 14px var(--sans); cursor: pointer; white-space: nowrap;
+}
+.op-links button:hover { color: var(--sb-cream); background: rgba(255, 255, 255, 0.05); }
+.op-links button.is-on { color: var(--sb-ember); }
+.op-links svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (width <= 640px) {
+  .op-tools { flex-wrap: wrap; row-gap: 4px; overflow: visible; }
+  .op-when-btn { flex: 1 1 100%; justify-content: flex-start; }
+  .op-when-btn > svg { margin-inline-start: auto; }
+  .op-links { margin-inline-start: -10px; }
+}
+}
+@layer components {
+@media (width <= 640px) {
+  .op-tools { flex-wrap: nowrap; gap: 6px; }
+  .op-when-btn { flex: 1 1 auto; min-width: 0; }
+  .op-when-btn > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; }
+  .op-links { margin: 0; gap: 6px; }
+  .op-links button { width: 44px; height: 44px; padding: 0; justify-content: center; border: 1px solid var(--sb-line-dark); border-radius: 50%; }
+  .op-links button span { display: none; }
+  .op-links button.is-on { border-color: var(--sb-ember); }
+  .op-closed { display: none; }
+}
+}
