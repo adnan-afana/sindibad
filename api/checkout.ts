@@ -9,8 +9,12 @@
  */
 import Stripe from 'stripe'
 import { findItem, priceLine, type Selection } from '../src/data/menu'
+import { ordering, readyIn, type OrderMode } from '../src/data/ordering'
+import { orderSlots, slotText } from '../src/lib/order-times'
+import { openStatus } from '../src/lib/opening-hours'
 
-interface CartLine { id: string; qty: number; sel?: Selection }
+interface CartLine { id: string; qty: number; sel?: Selection; who?: string }
+interface Fulfillment { mode?: OrderMode; when?: string; table?: string }
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
@@ -19,7 +23,7 @@ export async function POST(request: Request) {
   const key = process.env.STRIPE_SECRET_KEY
   if (!key) return json({ error: 'payments-not-configured' }, 503)
 
-  let body: { lines?: CartLine[]; note?: string }
+  let body: { lines?: CartLine[]; note?: string; fulfillment?: Fulfillment }
   try {
     body = await request.json()
   } catch {
@@ -27,6 +31,19 @@ export async function POST(request: Request) {
   }
   const lines = Array.isArray(body.lines) ? body.lines.slice(0, 60) : []
   if (!lines.length) return json({ error: 'empty-cart' }, 400)
+
+  // pickup / delivery / dine-in, and ASAP (only while open) or one of today's/tomorrow's slots
+  const f = body.fulfillment ?? {}
+  const mode: OrderMode = ordering.modes.some((m) => m.id === f.mode) ? f.mode! : 'pickup'
+  const when = String(f.when ?? 'asap')
+  const slots = orderSlots(mode)
+  if (when === 'asap') {
+    if (!openStatus().open || !slots[0] || slots[0].label !== 'Today') return json({ error: 'closed' }, 400)
+  } else if (!slots.some((d) => d.slots.some((x) => x.value === when))) {
+    return json({ error: 'bad-time' }, 400)
+  }
+  const whenText = when === 'asap' ? `ASAP (~${readyIn(mode)} min)` : slotText(when, mode)
+  const table = mode === 'dinein' ? String(f.table ?? '').slice(0, 10) : ''
 
   const taxRate = process.env.STRIPE_TAX_RATE_ID
   const items: Stripe.Checkout.SessionCreateParams.LineItem[] = []
@@ -46,8 +63,17 @@ export async function POST(request: Request) {
       },
       ...(taxRate ? { tax_rates: [taxRate] } : {}),
     })
-    summary.push(`${qty}× ${item.name}${priced.summary ? ` (${priced.summary})` : ''}`)
+    const who = String(line.who ?? '').trim().slice(0, 24)
+    summary.push(`${who ? `[${who}] ` : ''}${qty}× ${item.name}${priced.summary ? ` (${priced.summary})` : ''}`)
   }
+  if (mode === 'delivery') {
+    items.push({
+      quantity: 1,
+      price_data: { currency: 'cad', unit_amount: Math.round(ordering.deliveryFee * 100), product_data: { name: 'Delivery fee' } },
+      ...(taxRate ? { tax_rates: [taxRate] } : {}),
+    })
+  }
+  const modeName = ordering.modes.find((m) => m.id === mode)!.label
 
   const origin = new URL(request.url).origin
   const note = String(body.note ?? '').slice(0, 450)
@@ -57,11 +83,13 @@ export async function POST(request: Request) {
       mode: 'payment',
       line_items: items,
       phone_number_collection: { enabled: true },
+      ...(mode === 'delivery' ? { shipping_address_collection: { allowed_countries: ['CA'] } } : {}),
       custom_fields: [
-        { key: 'pickup_name', label: { type: 'custom', custom: 'Name for pickup' }, type: 'text' },
+        { key: 'order_name', label: { type: 'custom', custom: mode === 'dinein' ? 'Name for the order' : mode === 'delivery' ? 'Name for delivery' : 'Name for pickup' }, type: 'text' },
       ],
-      payment_intent_data: { description: 'Sindibad pickup order' },
-      metadata: { order: summary.join('; ').slice(0, 490), note },
+      custom_text: { submit: { message: `${modeName} · ${whenText}${table ? ` · Table ${table}` : ''}` } },
+      payment_intent_data: { description: `Sindibad ${modeName.toLowerCase()} order · ${whenText}` },
+      metadata: { mode: modeName, when: whenText, table, order: summary.join('; ').slice(0, 490), note },
       success_url: `${origin}/order?paid=1&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/order?cancelled=1`,
     })
