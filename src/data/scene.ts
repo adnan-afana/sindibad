@@ -24,7 +24,7 @@ export const hero = {
   logoAlt: 'Sindibad Grill & BBQ',
   nav: [
     { label: 'Menu', href: './order' },
-    { label: 'Our Story', href: '#contact' },
+    { label: 'Our Story', href: './story' },
     { label: contact.phone, href: contact.phoneHref }, // shop phone instead of a Contact link
   ],
   order: { label: 'Order Now', href: './order' },
