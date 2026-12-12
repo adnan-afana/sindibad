@@ -308,6 +308,8 @@ export default function OrderPage() {
                   const n = qtyOf[item.id] ?? 0
                   // several different versions of this dish: manage them in its sheet, not with a blind −
                   const versions = cart.filter((l) => l.id === item.id).length
+                  // dishes with choices (extras, sides…) open their sheet first; plain ones go straight in
+                  const plus = () => (item.options?.length ? setPicking({ item, note: c.note }) : add(item, defaultSel(item)))
                   return (
                     // tapping the card opens its details; + / − change the quantity straight away
                     <article key={item.id} id={item.id} className={`op-item op-item--photo ${n ? 'is-in' : ''}`}
@@ -326,10 +328,10 @@ export default function OrderPage() {
                         <div className="op-step" role="group" aria-label={`${item.name} quantity`}>
                           <button type="button" onClick={() => removeOne(item.id)} aria-label={`One less ${item.name}`}>−</button>
                           <span aria-live="polite">{n}</span>
-                          <button type="button" onClick={() => add(item, defaultSel(item))} aria-label={`One more ${item.name}`}>+</button>
+                          <button type="button" onClick={plus} aria-label={`One more ${item.name}`}>+</button>
                         </div>
                       ) : (
-                        <button type="button" className="op-add" aria-label={`Add ${item.name}`} onClick={() => add(item, defaultSel(item))}>
+                        <button type="button" className="op-add" aria-label={`Add ${item.name}`} onClick={plus}>
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
                         </button>
                       )}
