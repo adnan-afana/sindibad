@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react'
 import { assets, hero, imageSize } from '../data/scene'
 
 /** Logo, nav and Order button. Its only state is the mobile menu (changes on click, never on scroll). */
-export function SiteHeader() {
+export function SiteHeader({ logoHref = '#top' }: { logoHref?: string }) {
   const [open, setOpen] = useState(false)
   const listId = useId()
 
@@ -15,7 +15,7 @@ export function SiteHeader() {
 
   return (
     <header className="site-header" data-open={open || undefined}>
-      <a className="site-header__logo" href="#top">
+      <a className="site-header__logo" href={logoHref}>
         <img src={assets.logo} alt={hero.logoAlt} width={imageSize.logo[0]} height={imageSize.logo[1]} draggable={false} decoding="async" fetchPriority="high" />
         {/* hover fire, masked by the logo so it never leaves the letters */}
         <span className="logo-fire" aria-hidden="true" style={{ maskImage: `url("${assets.logo}")`, WebkitMaskImage: `url("${assets.logo}")` }}>
