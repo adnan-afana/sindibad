@@ -66,7 +66,7 @@ export async function POST(request: Request) {
     const who = String(line.who ?? '').trim().slice(0, 24)
     summary.push(`${who ? `[${who}] ` : ''}${qty}× ${item.name}${priced.summary ? ` (${priced.summary})` : ''}`)
   }
-  if (mode === 'delivery') {
+  if (mode === 'delivery' && ordering.deliveryFee > 0) {
     items.push({
       quantity: 1,
       price_data: { currency: 'cad', unit_amount: Math.round(ordering.deliveryFee * 100), product_data: { name: 'Delivery fee' } },
