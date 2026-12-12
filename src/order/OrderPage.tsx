@@ -238,7 +238,7 @@ export default function OrderPage() {
         </a>
         <nav className="op-bar__links" aria-label="Site">
           <a href="./">Home</a>
-          <a href="./#contact">Our Story</a>
+          <a href="./story">Our Story</a>
           <a href={contact.phoneHref}>{contact.phone}</a>
         </nav>
         {/* only when there is something in the order (the full-width bar at the bottom does the same) */}
@@ -254,7 +254,7 @@ export default function OrderPage() {
         {navOpen && (
           <nav className="op-drop" aria-label="Site">
             <a href="./">Home</a>
-            <a href="./#contact">Our Story</a>
+            <a href="./story">Our Story</a>
             <a href={contact.phoneHref}>{contact.phone}</a>
           </nav>
         )}
