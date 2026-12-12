@@ -1,3 +1,5 @@
+import { findItem } from './menu'
+import { contact } from './sections'
 import type { DishId, GrillItem, Motion } from './types'
 
 export const assets = {
@@ -23,9 +25,9 @@ export const hero = {
   nav: [
     { label: 'Menu', href: '#menu' },
     { label: 'Our Story', href: '#contact' },
-    { label: 'Contact', href: '#contact' },
+    { label: contact.phone, href: contact.phoneHref }, // shop phone instead of a Contact link
   ],
-  order: { label: 'Order Now', href: '#menu' },
+  order: { label: 'Order Now', href: './order' },
   /** friendlier call-to-action on each dish card */
   cardCta: 'Enjoy it now',
 }
@@ -33,22 +35,26 @@ export const hero = {
 export const platesSection = { title: 'Our plates' }
 export const closing = { title: 'Reserve your table', button: 'Book a table' }
 
-/** Prices and descriptions are PLACEHOLDERS — replace with the real menu. Descriptions: 5 words max. */
+/** Home-page dishes. Prices come from the real menu (src/data/menu.ts), so they always match the Order page. */
+const priceOf = (menuId: string) => { const p = findItem(menuId)?.price; return p === undefined ? undefined : p.toFixed(2) }
+/** Which Order-page item each plate photo stands for. */
+export const dishMenuId: Record<DishId, string> = { chicken: 'half-chicken-platter', tawook: 'chicken-shish-tawook', kebab: 'beef-kebab-platter' }
+
 export const dishes: { id: DishId; name: string; price?: string; description?: string }[] = [
-  { id: 'chicken', name: 'Half Chicken', price: '18.99', description: 'Charcoal-grilled with garlic toum' },
-  { id: 'tawook', name: 'Shish Tawook', price: '17.99', description: 'Marinated chicken skewers, rice' },
-  { id: 'kebab', name: 'Kebab', price: '18.99', description: 'Seasoned beef kafta, flame-grilled' },
+  { id: 'chicken', name: 'Half Chicken', price: priceOf(dishMenuId.chicken), description: 'Charcoal-grilled with garlic toum' },
+  { id: 'tawook', name: 'Shish Tawook', price: priceOf(dishMenuId.tawook), description: 'Marinated chicken skewers, rice' },
+  { id: 'kebab', name: 'Kebab', price: priceOf(dishMenuId.kebab), description: 'Seasoned beef kafta, flame-grilled' },
 ]
 
 /**
  * More dishes, shown in extra rows under the scene (no grill flight).
- * PLACEHOLDERS reusing the three plate photos — replace name/price/description and, later, the photos.
+ * PLACEHOLDERS reusing the three plate photos (real prices) — swap in other dishes once their photos exist.
  * `plate` picks which plate photo to show.
  */
 export const moreDishes: { id: string; plate: DishId; name: string; price?: string; description?: string }[] = [
-  { id: 'chicken-2', plate: 'chicken', name: 'Half Chicken', price: '18.99', description: 'Charcoal-grilled with garlic toum' },
-  { id: 'tawook-2', plate: 'tawook', name: 'Shish Tawook', price: '17.99', description: 'Marinated chicken skewers, rice' },
-  { id: 'kebab-2', plate: 'kebab', name: 'Kebab', price: '18.99', description: 'Seasoned beef kafta, flame-grilled' },
+  { id: 'chicken-2', plate: 'chicken', name: 'Half Chicken', price: priceOf(dishMenuId.chicken), description: 'Charcoal-grilled with garlic toum' },
+  { id: 'tawook-2', plate: 'tawook', name: 'Shish Tawook', price: priceOf(dishMenuId.tawook), description: 'Marinated chicken skewers, rice' },
+  { id: 'kebab-2', plate: 'kebab', name: 'Kebab', price: priceOf(dishMenuId.kebab), description: 'Seasoned beef kafta, flame-grilled' },
 ]
 
 /** Shown as a badge in the hero. */

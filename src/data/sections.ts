@@ -19,11 +19,12 @@ export const testimonials = {
 export const loyalty = {
   title: 'Join our loyalty program',
   ghost: 'Sindibad rewards',
-  headline: 'Your 10th plate is on us.',
-  copy: 'Every plate lights up a coal on your card. Light nine and the tenth one is on the house.',
+  headline: 'Your 6th plate comes with a discount.',
+  copy: 'Every plate lights up a coal on your card. Light five and your sixth plate comes with a discount.',
   perks: ['A stamp with every plate', 'A treat on your birthday', 'Members-only offers'],
-  stamps: 10,
-  filled: 7,
+  stamps: 6,
+  filled: 3,
+  reward: 'Discount', // PLACEHOLDER — owner sets the amount, e.g. '20% off'
   cta: { label: 'Join the club', href: '#loyalty' }, // PLACEHOLDER link
 }
 
@@ -42,8 +43,10 @@ export const contact = {
   mapsHref: 'https://www.google.com/maps/search/?api=1&query=Sindibad+BBQ+%26+Grill+Kingston+ON',
   phone: '(613) 000-0000',
   phoneHref: 'tel:+16130000000',
+  // PLACEHOLDER links — replace '#' with the restaurant's real profile URLs
   social: [
-    { label: 'Instagram', href: '#' },
-    { label: 'Facebook', href: '#' },
-  ],
+    { id: 'facebook', label: 'Facebook', href: '#' },
+    { id: 'instagram', label: 'Instagram', href: '#' },
+    { id: 'tiktok', label: 'TikTok', href: '#' },
+  ] as const,
 }
