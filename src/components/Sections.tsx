@@ -49,6 +49,12 @@ export function Testimonials() {
         </div>
         <p className="section__note">{testimonials.sampleNote}</p>
       </div>
+      {/* mouse only: a round arrow follows the pointer and points to where a click goes */}
+      <span className="voices__cursor" aria-hidden="true" data-voices-cursor>
+        <svg viewBox="0 0 24 24" width="26" height="26">
+          <path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
     </section>
   )
 }
@@ -238,10 +244,30 @@ export function useSectionMotion(scope: React.RefObject<HTMLElement | null>) {
             if (window.getSelection()?.toString()) return
             show(current + half(e))
           })
-          sec.addEventListener('pointermove', (e) => {
-            if (e.pointerType !== 'mouse') return
-            sec.dataset.side = half(e) > 0 ? 'next' : 'prev'
-          })
+          const cur = sec.querySelector<HTMLElement>('[data-voices-cursor]')
+          if (cur) {
+            const toX = gsap.quickTo(cur, 'x', { duration: 0.35, ease: 'power3.out' })
+            const toY = gsap.quickTo(cur, 'y', { duration: 0.35, ease: 'power3.out' })
+            let placed = false
+            sec.addEventListener('pointermove', (e) => {
+              if (e.pointerType !== 'mouse') return
+              const r = sec.getBoundingClientRect()
+              const x = e.clientX - r.left
+              const y = e.clientY - r.top
+              if (!placed) { gsap.set(cur, { x, y }); placed = true }
+              toX(x)
+              toY(y)
+              sec.dataset.side = half(e) > 0 ? 'next' : 'prev'
+              sec.toggleAttribute('data-over-control', !!(e.target as Element).closest('a, button'))
+              sec.setAttribute('data-hover', '')
+            })
+            sec.addEventListener('pointerleave', () => { sec.removeAttribute('data-hover'); placed = false })
+            // a small press when clicking
+            sec.addEventListener('pointerdown', (e) => {
+              if (e.pointerType !== 'mouse' || (e.target as Element).closest('a, button')) return
+              gsap.fromTo(cur, { scale: 0.82 }, { scale: 1, duration: 0.45, ease: 'back.out(3)' })
+            })
+          }
           ScrollTrigger.create({ trigger: sec, start: 'top 75%', once: true, onEnter: () => show(0) })
         })
         // loyalty: card rises in, then the coals ignite one by one
