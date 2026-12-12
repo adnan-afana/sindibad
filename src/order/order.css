@@ -438,3 +438,15 @@ button.op-fulfil {
 button.op-fulfil:hover { color: var(--sb-cream); }
 button.op-fulfil svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 }
+
+@layer components {
+.op-time { position: relative; display: flex; align-items: center; }
+.op-time select {
+  appearance: none; -webkit-appearance: none; width: 100%; height: 54px; padding: 0 44px 0 48px; border-radius: 12px;
+  border: 1px solid var(--sb-ember); background: #2a2622; color: var(--sb-cream); font: 600 17px var(--sans); cursor: pointer;
+}
+.op-time svg { position: absolute; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.op-time > svg:first-child { left: 16px; color: var(--sb-ember); }
+.op-time .op-time__chev { right: 16px; color: var(--ink-soft); }
+.op-time__hint { margin: -4px 0 0; font-size: 13px; color: var(--ink-soft); }
+}

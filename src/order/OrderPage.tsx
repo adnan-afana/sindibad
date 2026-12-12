@@ -667,11 +667,17 @@ function WhenSheet({ mode, setMode, when, asapOk, slots, onClose, onPick }: {
               ))}
             </div>
           )}
-          <div className="op-slots__grid" role="radiogroup" aria-label="Time">
-            {d.slots.map((x) => (
-              <button key={x.value} type="button" role="radio" aria-checked={slot === x.value} className={slot === x.value ? 'is-on' : ''} onClick={() => setSlot(x.value)}>{x.label}</button>
-            ))}
-          </div>
+          {/* one dropdown: the phone's own time wheel on iPhone / Android */}
+          <label className="op-time">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
+            <select value={d.slots.some((x) => x.value === slot) ? slot : d.slots[0].value} onChange={(e) => setSlot(e.target.value)} aria-label="Time">
+              {d.slots.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
+            </select>
+            <svg className="op-time__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+          </label>
+          <p className="op-time__hint">
+            {d.label === 'Today' ? `Earliest ${d.slots[0].label}` : `From ${d.slots[0].label}`} · includes {mode === 'delivery' ? 'cooking and delivery' : 'cooking'} time
+          </p>
         </div>
       )}
     </Panel>
