@@ -1630,7 +1630,7 @@ h3 {
   align-items: center;
   height: clamp(42px, 4.2vw, 64px);
   padding: 0 1.5em;
-  border-radius: 999px;
+  border-radius: 3px;
   border: 1px solid rgba(248, 242, 233, 0.45);
   color: var(--sb-white);
   font-family: var(--condensed);
@@ -1829,6 +1829,31 @@ h3 {
 .site-footer a:hover {
   color: var(--sb-ember);
 }
+.site-footer__social {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 0.6rem;
+}
+.site-footer .site-footer__social a {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 3px;
+  border: 1px solid rgba(248, 242, 233, 0.3);
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+}
+.site-footer .site-footer__social a:hover {
+  background: var(--sb-cream);
+  border-color: var(--sb-cream);
+  color: var(--sb-charcoal);
+}
+.site-footer__social svg {
+  width: 20px;
+  height: 20px;
+}
 .site-footer__bar {
   max-width: 1200px;
   margin: 2rem auto 0;
@@ -1972,6 +1997,9 @@ h3 {
   font-size: clamp(12px, 1vw, 15px);
   color: var(--ink-soft);
 }
+.voices { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.voices[data-side='next'] { cursor: e-resize; }
+.voices[data-side='prev'] { cursor: w-resize; }
 .voices__dots {
   display: flex;
   gap: 10px;
@@ -2109,8 +2137,11 @@ h3 {
 }
 .club__stamps {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(10px, 1.4vw, 18px);
+  --g: clamp(10px, 1.4vw, 18px);
+  /* 6 stamps as 2 rows of 3, each stamp the same size it had on the 5-wide card */
+  grid-template-columns: repeat(3, calc((100% - 4 * var(--g)) / 5));
+  justify-content: center;
+  gap: var(--g) calc(var(--g) * 3);
 }
 .coal {
   position: relative;
