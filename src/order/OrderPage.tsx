@@ -6,10 +6,12 @@ import { openStatus } from '../lib/opening-hours'
 import { orderSlots, slotText } from '../lib/order-times'
 import { ordering, readyIn, type OrderMode } from '../data/ordering'
 import { catering } from '../data/sections'
+import qrcode from 'qrcode-generator'
 
 /** who: the person this dish is for, in a group order */
 interface CartLine { key: string; id: string; qty: number; sel: Selection; who?: string }
-interface Group { on: boolean; people: string[]; current: string }
+/** A group order: the organiser shares a link; everyone adds their own items; the organiser pays. */
+interface Group { on: boolean; id: string; people: string[]; current: string; limit: number | null; closesAt: number | null }
 
 const STORE = 'sindibad-cart-v1'
 const loadCart = (): CartLine[] => {
@@ -25,7 +27,7 @@ const load = <T,>(k: string, fallback: T): T => {
   try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : fallback } catch { return fallback }
 }
 const save = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* private mode */ } }
-const NO_GROUP: Group = { on: false, people: [], current: '' }
+const NO_GROUP: Group = { on: false, id: '', people: [], current: '', limit: null, closesAt: null }
 /** Default selection: first choice of every "pick one" option, no extras. */
 /** Drop empty extras so "no extras" always matches the same cart line. */
 const clean = (raw: Selection): Selection =>
@@ -66,7 +68,7 @@ export default function OrderPage() {
   const [mode, setMode] = useState<OrderMode>(() => load<OrderMode>('sindibad-mode', 'pickup'))
   const [when, setWhen] = useState('asap')
   const [table, setTable] = useState('')
-  const [group, setGroup] = useState<Group>(() => (paid ? NO_GROUP : load<Group>('sindibad-group', NO_GROUP)))
+  const [group, setGroup] = useState<Group>(() => (paid ? NO_GROUP : { ...NO_GROUP, ...load<Partial<Group>>('sindibad-group', {}) }))
   const [panel, setPanel] = useState<null | 'when' | 'group' | 'catering'>(null)
   useEffect(() => save('sindibad-mode', mode), [mode])
   useEffect(() => save('sindibad-group', group), [group])
@@ -286,7 +288,7 @@ export default function OrderPage() {
         </button>
         <button type="button" className={`op-chip ${group.on ? 'is-on' : ''}`} onClick={() => setPanel('group')}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0" /><circle cx="16.5" cy="9.5" r="2.4" /><path d="M15.5 14.2a4.6 4.6 0 0 1 5 4.8" /></svg>
-          <span>{group.on ? `Group order · ${group.people.length}` : 'Group order'}</span>
+          <span>{group.on ? `Group order · ${group.people.length}${group.closesAt ? ` · ${closesIn(group.closesAt)}` : ''}` : 'Group order'}</span>
         </button>
         <button type="button" className="op-chip" onClick={() => setPanel('catering')}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h16M5.5 16a6.5 6.5 0 0 1 13 0M12 7.5V6M10.5 6h3M3 19h18" /></svg>
@@ -294,17 +296,6 @@ export default function OrderPage() {
         </button>
       </div>
 
-      {/* group order: who the next dish is for */}
-      {group.on && (
-        <div className="op-who" role="radiogroup" aria-label="Adding dishes for">
-          <span className="op-who__label">Adding for</span>
-          {group.people.map((n) => (
-            <button key={n} type="button" role="radio" aria-checked={group.current === n} className={group.current === n ? 'is-on' : ''}
-              onClick={() => setGroup((g) => ({ ...g, current: n }))}>{n}</button>
-          ))}
-          <button type="button" className="op-who__add" onClick={() => setPanel('group')} aria-label="Add a person">+ Person</button>
-        </div>
-      )}
       <h1 className="visually-hidden">Order online — Sindibad BBQ &amp; Grill</h1>
 
       <nav className="op-tabs" ref={tabsRef} aria-label="Menu categories">
@@ -471,7 +462,10 @@ export default function OrderPage() {
               }
               return out
             })
+            // starting one: what's already in the order is the organiser's
+            else if (!group.on) setCart((c) => c.map((l) => ({ ...l, who: g.current, key: lineKey(l.id, l.sel, g.current) })))
           }}
+          spent={(n) => priced.filter((l) => l.who === n).reduce((s, l) => s + l.total, 0)}
           count={(n) => cart.filter((l) => l.who === n).reduce((s, l) => s + l.qty, 0)} />
       )}
       {panel === 'catering' && <CateringSheet onClose={() => setPanel(null)} />}
@@ -687,43 +681,140 @@ function WhenSheet({ mode, setMode, when, asapOk, slots, onClose, onPick }: {
   )
 }
 
-/** Group order on one phone: add everyone's name, then each dish goes under whoever is selected. */
-function GroupSheet({ group, onClose, onChange, count }: { group: Group; onClose: () => void; onChange: (g: Group) => void; count: (name: string) => number }) {
-  const [name, setName] = useState('')
-  const addPerson = () => {
-    const n = name.trim().slice(0, 24)
-    if (!n || group.people.includes(n)) { setName(''); return }
-    onChange({ on: true, people: [...group.people, n], current: n })
-    setName('')
+const LIMITS = [null, 20, 35, 50] as const
+const DEADLINES = [null, 15, 30, 60, 120] as const
+const minsLabel = (m: number) => (m < 60 ? `${m} minutes` : m === 60 ? '1 hour' : `${m / 60} hours`)
+function closesIn(at: number) {
+  const m = Math.ceil((at - Date.now()) / 60000)
+  return m <= 0 ? 'closed' : m < 60 ? `${m} min left` : `${Math.floor(m / 60)} h ${m % 60} min left`
+}
+/** Where the invite link and QR code send people (our AI ordering assistant). */
+const inviteUrl = (g: Group) => {
+  const base = ordering.groupInviteUrl || `${location.origin}${location.pathname}`
+  const u = new URL(base, location.href)
+  u.searchParams.set('group', g.id)
+  u.searchParams.set('host', g.current)
+  return u.toString()
+}
+
+function Qr({ text }: { text: string }) {
+  const svg = useMemo(() => {
+    const q = qrcode(0, 'M')
+    q.addData(text)
+    q.make()
+    return q.createSvgTag({ cellSize: 6, margin: 0, scalable: true })
+  }, [text])
+  return <div className="op-qr" role="img" aria-label="QR code for the group order link" dangerouslySetInnerHTML={{ __html: svg }} />
+}
+
+/** Start a group order (name, spend limit, deadline), then invite people with a link or QR code. */
+function GroupSheet({ group, onClose, onChange, count, spent }: {
+  group: Group; onClose: () => void; onChange: (g: Group) => void; count: (name: string) => number; spent: (name: string) => number
+}) {
+  const [name, setName] = useState(group.current)
+  const [limit, setLimit] = useState<number | null>(null)
+  const [custom, setCustom] = useState('')
+  const [useCustom, setUseCustom] = useState(false)
+  const [deadline, setDeadline] = useState<number | null>(null)
+  const [copied, setCopied] = useState(false)
+
+  if (!group.on) {
+    const lim = useCustom ? (Number(custom) > 0 ? Math.round(Number(custom) * 100) / 100 : null) : limit
+    return (
+      <Panel title="Start a group order" onClose={onClose}
+        foot={(
+          <button type="button" className="order-button op-sheet__add" disabled={!name.trim()}
+            onClick={() => onChange({
+              on: true, id: Math.random().toString(36).slice(2, 10), people: [name.trim()], current: name.trim(),
+              limit: lim, closesAt: deadline ? Date.now() + deadline * 60000 : null,
+            })}>
+            Start group order
+          </button>
+        )}>
+        <p className="op-sheet__desc">Invite friends, family or the office to add their own items. You pay for everyone at checkout.</p>
+        <label className="op-field">
+          <span>Your name</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={24} placeholder="Your name" autoComplete="given-name" />
+        </label>
+        <div className="op-field">
+          <span>Spend limit per person</span>
+          <div className="op-pills">
+            {LIMITS.map((v) => (
+              <button key={String(v)} type="button" className={!useCustom && limit === v ? 'is-on' : ''} onClick={() => { setUseCustom(false); setLimit(v) }}>
+                {v === null ? 'No limit' : money(v)}
+              </button>
+            ))}
+            <button type="button" className={useCustom ? 'is-on' : ''} onClick={() => setUseCustom(true)}>Custom</button>
+          </div>
+          {useCustom && (
+            <input className="op-field__custom" value={custom} onChange={(e) => setCustom(e.target.value.replace(/[^\d.]/g, ''))} inputMode="decimal" placeholder="$ amount per person" autoFocus />
+          )}
+        </div>
+        <div className="op-field">
+          <span>Close orders after</span>
+          <div className="op-pills">
+            {DEADLINES.map((v) => (
+              <button key={String(v)} type="button" className={deadline === v ? 'is-on' : ''} onClick={() => setDeadline(v)}>
+                {v === null ? 'No deadline' : minsLabel(v)}
+              </button>
+            ))}
+          </div>
+        </div>
+      </Panel>
+    )
+  }
+
+  const link = inviteUrl(group)
+  const share = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: 'Sindibad group order', text: `${group.current} is ordering from Sindibad — add what you’d like:`, url: link })
+      else { await navigator.clipboard.writeText(link); setCopied(true) }
+    } catch { /* closed the share sheet */ }
+  }
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(link); setCopied(true); window.setTimeout(() => setCopied(false), 2000) } catch { /* no clipboard */ }
   }
   return (
-    <Panel title="Group order" onClose={onClose}
-      foot={group.on ? (
+    <Panel title="Invite your group" onClose={onClose}
+      foot={(
         <>
-          <button type="button" className="op-btn-ghost" onClick={() => { onChange(NO_GROUP); onClose() }}>End group order</button>
-          <button type="button" className="order-button op-sheet__add" onClick={onClose}>Back to the menu</button>
+          <button type="button" className="op-btn-ghost" onClick={() => { onChange(NO_GROUP); onClose() }}>End group</button>
+          <button type="button" className="order-button op-sheet__add" onClick={onClose}>Add my items</button>
         </>
-      ) : undefined}>
-      <p className="op-sheet__desc">Ordering for a few people? Add everyone’s name, then pick a name before adding their dishes. Your order shows each person’s food and total, and the kitchen packs it by name. One person pays at the end.</p>
-      {group.people.length > 0 && (
+      )}>
+      <p className="op-sheet__desc">Send this link to everyone who’s ordering. They add their own items, and you pay for it all at checkout.</p>
+      <Qr text={link} />
+      <div className="op-share">
+        <button type="button" className="op-btn-ghost" onClick={copy}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1" /><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" /></svg>
+          {copied ? 'Copied!' : 'Copy link'}
+        </button>
+        <button type="button" className="op-btn-ghost" onClick={share}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" /></svg>
+          Share link
+        </button>
+      </div>
+      {(group.limit || group.closesAt) && (
+        <p className="op-group-rules">
+          {group.limit ? `Up to ${money(group.limit)} per person` : 'No spend limit'}
+          {group.closesAt ? ` · ${closesIn(group.closesAt) === 'closed' ? 'orders closed' : `closes in ${closesIn(group.closesAt).replace(' left', '')}`}` : ''}
+        </p>
+      )}
+      <div className="op-field">
+        <span>Who’s in</span>
         <ul className="op-people">
           {group.people.map((n) => (
             <li key={n}>
-              <span>{n}</span>
-              <small>{count(n) ? `${count(n)} item${count(n) > 1 ? 's' : ''}` : 'Nothing yet'}</small>
-              <button type="button" className="op-line__edit" aria-label={`Remove ${n}`}
-                onClick={() => {
-                  const people = group.people.filter((x) => x !== n)
-                  onChange(people.length ? { on: true, people, current: group.current === n ? people[0] : group.current } : NO_GROUP)
-                }}>Remove</button>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0" /><circle cx="16.5" cy="9.5" r="2.4" /><path d="M15.5 14.2a4.6 4.6 0 0 1 5 4.8" /></svg>
+              <div>
+                <strong>{n}</strong>
+                <small>{count(n) ? `${count(n)} item${count(n) > 1 ? 's' : ''} · ${money(spent(n))}` : 'Nothing yet'}
+                  {group.limit && spent(n) > group.limit ? ' · over the limit' : ''}</small>
+              </div>
             </li>
           ))}
         </ul>
-      )}
-      <form className="op-people__add" onSubmit={(e) => { e.preventDefault(); addPerson() }}>
-        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={24} placeholder={group.people.length ? 'Add another name' : 'Your name'} aria-label="Name" />
-        <button type="submit" className="order-button" disabled={!name.trim()}>{group.on ? 'Add' : 'Start'}</button>
-      </form>
+      </div>
     </Panel>
   )
 }

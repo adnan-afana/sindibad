@@ -399,3 +399,29 @@
   .op-seg button { height: 34px; padding: 0 13px; font-size: 14px; }
 }
 }
+
+/* group order: start + invite */
+@layer components {
+.op-field { display: flex; flex-direction: column; gap: 8px; }
+.op-field > span { font-weight: 600; font-size: 15px; }
+.op-field input, .op-field__custom {
+  height: 48px; border-radius: 10px; border: 1px solid var(--sb-line-dark); background: #2a2622; color: var(--sb-cream);
+  padding: 0 14px; font: 16px var(--sans);
+}
+.op-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.op-pills button {
+  height: 42px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--sb-line-dark); background: transparent;
+  color: var(--sb-cream); font: 600 15px var(--sans); cursor: pointer;
+}
+.op-pills button.is-on { background: var(--sb-cream); border-color: var(--sb-cream); color: var(--sb-charcoal); }
+.op-qr { width: 200px; max-width: 60%; aspect-ratio: 1; margin: 4px auto; padding: 12px; background: #fff; border-radius: 12px; }
+.op-qr svg { display: block; width: 100%; height: 100%; }
+.op-share { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.op-share .op-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 12px; }
+.op-share svg, .op-people svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.op-people li > div { display: flex; flex-direction: column; gap: 2px; }
+.op-people li svg { color: var(--ink-soft); }
+.op-people li small { margin: 0; }
+.op-group-rules { margin: 0; text-align: center; font-size: 14px; color: var(--sb-ember); }
+.op-sheet__add:disabled { opacity: 0.5; cursor: not-allowed; }
+}
