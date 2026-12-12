@@ -8,7 +8,7 @@ import {
   baseTransform, dishes, food, foodTransform, grillItems, grillLayout, landedStyle, moversFor,
   pieceStyle, plateBase, scenePieces, slotStyle, srcSetFor, type SceneModel,
 } from '../lib/scene-model'
-import { assets, hero, imageSize, motion, platesSection } from '../data/scene'
+import { assets, dishMenuId, hero, imageSize, motion, platesSection } from '../data/scene'
 import type { DishId, Mover, Piece, Window } from '../data/types'
 import { FireEffects } from './FireEffects'
 import { InfoPills } from './InfoPills'
@@ -103,7 +103,7 @@ export function PlateCard({ model, dish, live = true }: { model: SceneModel; dis
       <div className="plate-card__body mt-[clamp(0.75rem,2vh,1.5rem)] flex flex-col items-center gap-[0.6rem]">
         <h3 id={`dish-${dish.id}`}>
           {/* the whole card is this link (stretched with ::after) */}
-          <a className="plate-card__link" href={hero.order.href}>
+          <a className="plate-card__link" href={`${hero.order.href}#${dishMenuId[dish.plate] ?? 'platters'}`}>
             {dish.name}
             {dish.price && <span className="visually-hidden">, {dish.price}. {hero.cardCta}</span>}
           </a>

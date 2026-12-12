@@ -80,12 +80,12 @@ export function Loyalty() {
               const lit = i < loyalty.filled
               return (
                 <span key={i} className={`coal ${lit ? 'coal--lit' : ''} ${last ? 'coal--free' : ''}`}>
-                  {last ? <b>Free</b> : lit ? <img src={assets.logoFlame} alt="" width={100} height={71} loading="lazy" decoding="async" data-coal-flame /> : <i>{i + 1}</i>}
+                  {last ? <b>{loyalty.reward}</b> : lit ? <img src={assets.logoFlame} alt="" width={100} height={71} loading="lazy" decoding="async" data-coal-flame /> : <i>{i + 1}</i>}
                 </span>
               )
             })}
           </div>
-          <p className="club__card-foot">{loyalty.filled} / {loyalty.stamps - 1} · next plate {loyalty.stamps - loyalty.filled - 1 > 0 ? `in ${loyalty.stamps - loyalty.filled - 1}` : 'is free'}</p>
+          <p className="club__card-foot">{loyalty.filled} / {loyalty.stamps - 1} · {loyalty.stamps - loyalty.filled - 1 > 0 ? `discount in ${loyalty.stamps - loyalty.filled - 1}` : 'discount ready'}</p>
         </div>
       </div>
     </section>
@@ -113,6 +113,20 @@ export function Catering() {
   )
 }
 
+const socialPaths: Record<'facebook' | 'instagram' | 'tiktok', string> = {
+  facebook: 'M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v1.9H8v3.2h2.6V21H14v-9.3h2.6l.4-3.2H14z',
+  instagram: 'M12 7.2a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6zm0 7.9a3.1 3.1 0 1 1 0-6.2 3.1 3.1 0 0 1 0 6.2zM17.1 5.8a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM20.9 7.2c-.1-1.5-.4-2.8-1.5-3.9-1.1-1.1-2.4-1.4-3.9-1.5H8.5c-1.5.1-2.8.4-3.9 1.5S3.2 5.7 3.1 7.2v9.6c.1 1.5.4 2.8 1.5 3.9 1.1 1.1 2.4 1.4 3.9 1.5h7c1.5-.1 2.8-.4 3.9-1.5 1.1-1.1 1.4-2.4 1.5-3.9V7.2zm-2 10.6c-.3.8-1 1.4-1.8 1.8-1.2.5-4.2.4-5.1.4s-3.9.1-5.1-.4c-.8-.3-1.4-1-1.8-1.8-.5-1.2-.4-4.2-.4-5.8s-.1-4.6.4-5.8c.3-.8 1-1.4 1.8-1.8C8.1 4 11.1 4.1 12 4.1s3.9-.1 5.1.4c.8.3 1.4 1 1.8 1.8.5 1.2.4 4.2.4 5.8s.1 4.6-.4 5.7z',
+  tiktok: 'M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.5V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4s-1.9.1-3.2-1.6z',
+}
+
+function SocialIcon({ id }: { id: keyof typeof socialPaths }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+      <path d={socialPaths[id]} fill="currentColor" />
+    </svg>
+  )
+}
+
 export function SiteFooter() {
   return (
     <footer className="site-footer" id="contact">
@@ -131,7 +145,15 @@ export function SiteFooter() {
         </div>
         <div>
           <h3>Follow</h3>
-          <p>{contact.social.map((s, i) => <span key={s.label}>{i > 0 && ' · '}<a href={s.href}>{s.label}</a></span>)}</p>
+          <ul className="site-footer__social">
+            {contact.social.map((s) => (
+              <li key={s.id}>
+                <a href={s.href} target="_blank" rel="noreferrer" aria-label={s.label}>
+                  <SocialIcon id={s.id} />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
       <div className="site-footer__bar">
@@ -206,6 +228,20 @@ export function useSectionMotion(scope: React.RefObject<HTMLElement | null>) {
             timer = gsap.delayedCall(7, () => show(current + 1))
           }
           dots.forEach((d, k) => d.addEventListener('click', () => show(k)))
+          // click/tap the right half for the next review, the left half for the previous one
+          const half = (e: PointerEvent | MouseEvent) => {
+            const r = sec.getBoundingClientRect()
+            return e.clientX > r.left + r.width / 2 ? 1 : -1
+          }
+          sec.addEventListener('click', (e) => {
+            if ((e.target as Element).closest('a, button')) return
+            if (window.getSelection()?.toString()) return
+            show(current + half(e))
+          })
+          sec.addEventListener('pointermove', (e) => {
+            if (e.pointerType !== 'mouse') return
+            sec.dataset.side = half(e) > 0 ? 'next' : 'prev'
+          })
           ScrollTrigger.create({ trigger: sec, start: 'top 75%', once: true, onEnter: () => show(0) })
         })
         // loyalty: card rises in, then the coals ignite one by one
