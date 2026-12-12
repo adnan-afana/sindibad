@@ -23,7 +23,7 @@ export const hero = {
   headline: 'FROM OUR GRILL TO YOUR PLATE.',
   logoAlt: 'Sindibad Grill & BBQ',
   nav: [
-    { label: 'Menu', href: '#menu' },
+    { label: 'Menu', href: './order' },
     { label: 'Our Story', href: '#contact' },
     { label: contact.phone, href: contact.phoneHref }, // shop phone instead of a Contact link
   ],
