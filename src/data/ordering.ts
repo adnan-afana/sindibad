@@ -9,8 +9,8 @@ export const ordering = {
   prepMinutes: 25, // PLACEHOLDER
   /** extra minutes on the road for delivery orders */
   deliveryMinutes: 20, // PLACEHOLDER
-  /** delivery fee in CAD, added as its own line at payment */
-  deliveryFee: 4.99, // PLACEHOLDER
+  /** delivery fee in CAD, added as its own line at payment (0 = no fee, nothing is shown) */
+  deliveryFee: 0,
   /** scheduled orders: slots every N minutes, up to this many days ahead (0 = today only) */
   slotMinutes: 15,
   daysAhead: 1,
