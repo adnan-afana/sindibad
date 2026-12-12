@@ -341,7 +341,6 @@ export default function OrderPage() {
             </div>
           </section>
         ))}
-        <p className="op-foot">Prices in CAD, before tax. Questions about your order? Call <a href={contact.phoneHref}>{contact.phone}</a>.</p>
       </main>
 
       {count > 0 && !open && (
