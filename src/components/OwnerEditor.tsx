@@ -100,7 +100,7 @@ export default function OwnerEditor() {
 
   const slots = plate
     ? [
-        { key: foodKey(dish), label: `${dishInfo?.name ?? dish} — food`, hint: 'The food that travels from the grill: the meat only, without the skewer, as a transparent PNG.', original: first?.[1].pieces[0]?.src ?? '' },
+        { key: foodKey(dish), label: `${dishInfo?.name ?? dish}: food`, hint: 'The food that travels from the grill: the meat only, without the skewer, as a transparent PNG.', original: first?.[1].pieces[0]?.src ?? '' },
         { key: baseKey(dish), label: 'Dish base', hint: 'The plate with rice and sides, without the arriving food.', original: plate.base },
         { key: referenceKey(dish), label: 'Complete dish reference', hint: 'The finished photo, used here to line the food up. It is not shown on the site.', original: plate.reference },
       ]
@@ -111,12 +111,12 @@ export default function OwnerEditor() {
       <header className="owner__bar">
         <div>
           <h1>Owner image editor</h1>
-          <p className="owner__badge">Saved in this browser only — not published</p>
+          <p className="owner__badge">Saved in this browser only, not published yet</p>
         </div>
         <a className="owner__back" href="#">Back to the site</a>
       </header>
       <p className="owner__intro">
-        1. Pick a dish, press “Replace image” and choose your photo (the food alone as a transparent PNG for the grill, the plate photo for the dish). 2. Line it up with the sliders while watching the preview. 3. Tick “Show these edits on the site in this browser” to check it on the real page. 4. Press “Download for the website” and upload the files inside the ZIP to public/assets/owner/ on GitHub — then everyone sees your images. Your photos are used exactly as you upload them, never re-processed.
+        1. Pick a dish, press “Replace image” and choose your photo (the food alone as a transparent PNG for the grill, the plate photo for the dish). 2. Line it up with the sliders while watching the preview. 3. Tick “Show these edits on the site in this browser” to check it on the real page. 4. Press “Download for the website” and upload the files inside the ZIP to public/assets/owner/ on GitHub. Then everyone sees your images. Your photos are used exactly as you upload them, never re-processed.
       </p>
       <nav className="owner__tabs" aria-label="Dish">
         {dishes.map((d) => (
@@ -136,7 +136,7 @@ export default function OwnerEditor() {
                   <div>
                     <h2 id={`slot-${slot.key}`}>{slot.label}</h2>
                     <p>{slot.hint}</p>
-                    <p className="owner__status">{replaced ? 'New image — not published yet' : live ? 'Your published image' : 'Original image'}</p>
+                    <p className="owner__status">{replaced ? 'New image, not published yet' : live ? 'Your published image' : 'Original image'}</p>
                   </div>
                 </div>
                 <div className="owner__actions">
