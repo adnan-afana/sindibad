@@ -32,7 +32,7 @@ export const catering = {
   title: 'Catering & events',
   copy: 'From office lunches to weddings, we bring the charcoal grill to you: trays of skewers, chicken, rice and all the sides.',
   tags: ['Office lunches', 'Weddings', 'Family gatherings', 'Eid & celebrations'],
-  cta: { label: 'Plan your event', href: 'tel:+16130000000' }, // PLACEHOLDER phone
+  cta: { label: 'Plan your event', href: 'tel:+16135452424' },
   secondary: { label: 'Email us', href: 'mailto:hello@example.com' }, // PLACEHOLDER email
 }
 
@@ -41,8 +41,8 @@ export const contact = {
   title: 'Get in touch',
   address: '123 Street Name, Kingston, ON',
   mapsHref: 'https://www.google.com/maps/search/?api=1&query=Sindibad+BBQ+%26+Grill+Kingston+ON',
-  phone: '(613) 000-0000',
-  phoneHref: 'tel:+16130000000',
+  phone: '(613) 545-2424',
+  phoneHref: 'tel:+16135452424',
   // PLACEHOLDER links — replace '#' with the restaurant's real profile URLs
   social: [
     { id: 'facebook', label: 'Facebook', href: '#' },
