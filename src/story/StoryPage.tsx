@@ -48,8 +48,8 @@ export default function StoryPage() {
             scrollTrigger: { trigger: s, start: 'top 75%' },
           })
           // the big place name drifts a little slower than the page
-          gsap.fromTo(s.querySelector('[data-place]'), { yPercent: 18 }, {
-            yPercent: -18, ease: 'none', scrollTrigger: { trigger: s, start: 'top bottom', end: 'bottom top', scrub: true },
+          gsap.fromTo(s.querySelector('[data-place]'), { yPercent: 8 }, {
+            yPercent: -8, ease: 'none', scrollTrigger: { trigger: s, start: 'top bottom', end: 'bottom top', scrub: true },
           })
         })
 
