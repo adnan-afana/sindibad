@@ -233,7 +233,7 @@ export default function OrderPage() {
   return (
     <div className="op">
       <header className="op-bar">
-        <a className="op-bar__logo" href="./" aria-label="Sindibad BBQ & Grill — home">
+        <a className="op-bar__logo" href="./" aria-label="Sindibad BBQ & Grill home">
           <img src={assets.logo} alt="" width={imageSize.logo[0]} height={imageSize.logo[1]} />
         </a>
         <nav className="op-bar__links" aria-label="Site">
@@ -262,7 +262,7 @@ export default function OrderPage() {
 
       {paid && (
         <div className="op-paid" role="status">
-          <strong>Thank you — your order is in!</strong>
+          <strong>Thank you, your order is in!</strong>
           <span>We’ve emailed your receipt. We’ll have it hot off the grill for pickup.</span>
         </div>
       )}
@@ -288,7 +288,7 @@ export default function OrderPage() {
         </div>
       </div>
 
-      <h1 className="visually-hidden">Order online — Sindibad BBQ &amp; Grill</h1>
+      <h1 className="visually-hidden">Order online at Sindibad BBQ &amp; Grill</h1>
 
       <nav className="op-tabs" ref={tabsRef} aria-label="Menu categories">
         {menu.map((c) => (
@@ -642,7 +642,7 @@ function WhenSheet({ mode, setMode, when, asapOk, slots, onClose, onPick }: {
       <div className="op-when">
         <label className={`op-choice ${!asapOk ? 'is-disabled' : ''}`}>
           <input type="radio" name="when" checked={!schedule} disabled={!asapOk} onChange={() => setSchedule(false)} />
-          <span>As soon as possible<small>{asapOk ? `${word} in about ${readyIn(mode)} min` : 'We’re closed right now — pick a time below'}</small></span>
+          <span>As soon as possible<small>{asapOk ? `${word} in about ${readyIn(mode)} min` : 'We’re closed right now. Pick a time below'}</small></span>
         </label>
         <label className="op-choice">
           <input type="radio" name="when" checked={schedule} disabled={!slots.length} onChange={() => setSchedule(true)} />
@@ -762,7 +762,7 @@ function GroupSheet({ group, onClose, onChange, count, spent }: {
   const link = inviteUrl(group)
   const share = async () => {
     try {
-      if (navigator.share) await navigator.share({ title: 'Sindibad group order', text: `${group.current} is ordering from Sindibad — add what you’d like:`, url: link })
+      if (navigator.share) await navigator.share({ title: 'Sindibad group order', text: `${group.current} is ordering from Sindibad. Add what you’d like:`, url: link })
       else { await navigator.clipboard.writeText(link); setCopied(true) }
     } catch { /* closed the share sheet */ }
   }
@@ -823,7 +823,7 @@ function CateringSheet({ onClose }: { onClose: () => void }) {
           <a className="order-button op-sheet__add" href={catering.cta.href}>Call us</a>
         </>
       )}>
-      <p className="op-sheet__desc">Office lunches, weddings, family gatherings — we bring the grill to you. Tell us the date and how many guests.</p>
+      <p className="op-sheet__desc">Office lunches, weddings, family gatherings. We bring the grill to you. Tell us the date and how many guests.</p>
     </Panel>
   )
 }
