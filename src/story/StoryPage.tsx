@@ -66,6 +66,17 @@ export default function StoryPage() {
 
   return (
     <div ref={root} className="story">
+      {/* a light smoke drifting behind the whole story, with a few embers */}
+      <div className="story-bg" aria-hidden="true">
+        <img src={assets.smoke} alt="" />
+        <img src={assets.smoke} alt="" />
+        <img src={assets.smoke} alt="" />
+        <div className="story-bg__sparks">
+          {[6, 14, 23, 31, 42, 55, 63, 71, 82, 91].map((x, i) => (
+            <span key={x} style={{ left: `${x}%`, animationDelay: `${(i * 1.13) % 6}s`, animationDuration: `${6 + ((i * 1.7) % 4)}s` }} />
+          ))}
+        </div>
+      </div>
       <SiteHeader logoHref="./" />
 
       <section className="story-hero">
