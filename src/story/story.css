@@ -14,13 +14,13 @@
 }
 .story-hero__smoke {
   position: absolute; left: 50%; bottom: 0; width: min(1400px, 160vw); transform: translateX(-50%); opacity: 0.35; pointer-events: none;
-  /* the smoke thins out before the edge, so there is no cut line */
-  -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 55%, #000 80%, transparent 100%);
-  mask-image: linear-gradient(to top, transparent 0%, #000 55%, #000 80%, transparent 100%);
+  /* full smoke, fading 100% → 0% only in its last stretch, so it melts away instead of being cut */
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 35%);
+  mask-image: linear-gradient(to top, transparent 0%, #000 35%);
 }
 /* the bottom of the opening melts into the page below */
 .story-hero::after {
-  content: ''; position: absolute; inset: auto 0 0; height: 35%; pointer-events: none;
+  content: ''; position: absolute; inset: auto 0 0; height: 18%; pointer-events: none;
   background: linear-gradient(to bottom, transparent, var(--sb-charcoal));
 }
 .story-kicker { position: relative; margin: 0 0 22px; }
