@@ -72,7 +72,9 @@ export default function StoryPage() {
         <div className="story-hero__glow" aria-hidden="true" />
         <img className="story-hero__smoke" src={assets.smoke} alt="" aria-hidden="true" />
         <p className="story-kicker"><span className="pill">{story.kicker}</span></p>
-        <h1 className="story-hero__title" data-story-title>{story.title}</h1>
+        <h1 className="story-hero__title" data-story-title>
+          {story.title.split('. ').map((t, i, all) => <span key={i} className={i === 0 ? 'is-accent' : undefined}>{t}{i < all.length - 1 ? '.' : ''}</span>)}
+        </h1>
         <p className="story-hero__lead" data-story-lead>{story.lead}</p>
         <span className="story-cue" data-story-cue aria-hidden="true"><span /></span>
       </section>

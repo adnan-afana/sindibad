@@ -15,9 +15,11 @@
 .story-hero__smoke { position: absolute; left: 50%; bottom: -6%; width: min(1400px, 160vw); transform: translateX(-50%); opacity: 0.35; pointer-events: none; }
 .story-kicker { position: relative; margin: 0 0 22px; }
 .story-hero__title {
-  position: relative; margin: 0; max-width: 14ch; font-family: var(--condensed); text-transform: uppercase; font-weight: 700;
-  font-size: clamp(52px, 9vw, 150px); line-height: 0.92; letter-spacing: -0.01em;
+  position: relative; margin: 0; font-family: var(--condensed); text-transform: uppercase; font-weight: 700;
+  font-size: clamp(40px, 6vw, 100px); line-height: 0.98; letter-spacing: -0.005em;
 }
+.story-hero__title span { display: block; }
+.story-hero__title .is-accent { color: var(--sb-ember); }
 .story-hero__lead { position: relative; max-width: 46ch; margin: 26px auto 0; font-size: clamp(16px, 1.35vw, 20px); line-height: 1.55; color: var(--ink-soft); }
 .story-cue { position: relative; margin-top: 54px; width: 26px; height: 42px; border-radius: 14px; border: 1.5px solid color-mix(in srgb, var(--sb-cream) 45%, transparent); }
 .story-cue span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--sb-ember); animation: story-cue 1.8s ease-in-out infinite; }
