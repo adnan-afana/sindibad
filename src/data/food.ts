@@ -42,11 +42,11 @@ export const food: FoodLayout = {
       metal: "assets/food/tawook-2-metal.webp",
       rotation: -50.27,
       pieces: [
-        { src: 'assets/food/tawook-2-piece-1.webp', rect: { x: 1.3502, y: 12.7906, w: 76.4977, h: 19.8113 }, final: { x: 11.4655, y: 45.1892 }, finalRotation: -50.27 },
-        { src: 'assets/food/tawook-2-piece-2.webp', rect: { x: -5.7926, y: 27.5566, w: 90.7834, h: 16.7925 }, final: { x: 21.7091, y: 57.1902 }, finalRotation: -50.27 },
-        { src: 'assets/food/tawook-2-piece-3.webp', rect: { x: -1.8756, y: 39.7264, w: 82.9493, h: 15.8491 }, final: { x: 29.46, y: 67.6715 }, finalRotation: -50.27 },
-        { src: 'assets/food/tawook-2-piece-4.webp', rect: { x: -8.0968, y: 51.0849, w: 95.3917, h: 20.4717 }, final: { x: 40.5009, y: 77.0686 }, finalRotation: -50.27 },
-        { src: 'assets/food/tawook-2-piece-5.webp', rect: { x: -12.2442, y: 66.4189, w: 103.6866, h: 16.0377 }, final: { x: 53.4582, y: 84.9917 }, finalRotation: -50.27 },
+        { src: 'assets/food/tawook-2-piece-1.webp', rect: { x: 1.3502, y: 10.1491, w: 76.4977, h: 19.8113 }, final: { x: 11.4655, y: 45.1892 }, finalRotation: -50.27 },
+        { src: 'assets/food/tawook-2-piece-2.webp', rect: { x: -5.7926, y: 24.9151, w: 90.7834, h: 16.7925 }, final: { x: 21.7091, y: 57.1902 }, finalRotation: -50.27 },
+        { src: 'assets/food/tawook-2-piece-3.webp', rect: { x: -1.8756, y: 37.0849, w: 82.9493, h: 15.8491 }, final: { x: 29.46, y: 67.6715 }, finalRotation: -50.27 },
+        { src: 'assets/food/tawook-2-piece-4.webp', rect: { x: -8.0968, y: 48.4434, w: 95.3917, h: 20.4717 }, final: { x: 40.5009, y: 77.0686 }, finalRotation: -50.27 },
+        { src: 'assets/food/tawook-2-piece-5.webp', rect: { x: -12.2442, y: 63.7774, w: 103.6866, h: 16.0377 }, final: { x: 53.4582, y: 84.9917 }, finalRotation: -50.27 },
       ],
     },
     'tawook-3': {
@@ -56,11 +56,11 @@ export const food: FoodLayout = {
       metal: "assets/food/tawook-3-metal.webp",
       rotation: -47.64,
       pieces: [
-        { src: 'assets/food/tawook-3-piece-1.webp', rect: { x: -7.8564, y: 12.7827, w: 92.8205, h: 15.6339 }, final: { x: 21.9327, y: 35.8347 }, finalRotation: -47.64 },
-        { src: 'assets/food/tawook-3-piece-2.webp', rect: { x: -3.7538, y: 23.9323, w: 84.6154, h: 17.1592 }, final: { x: 30.7755, y: 42.9459 }, finalRotation: -47.64 },
-        { src: 'assets/food/tawook-3-piece-3.webp', rect: { x: -7.0872, y: 36.3937, w: 91.2821, h: 20.9724 }, final: { x: 36.9255, y: 53.4168 }, finalRotation: -47.64 },
-        { src: 'assets/food/tawook-3-piece-4.webp', rect: { x: -10.4205, y: 52.1344, w: 97.9487, h: 15.4433 }, final: { x: 49.1327, y: 62.4792 }, finalRotation: -47.64 },
-        { src: 'assets/food/tawook-3-piece-5.webp', rect: { x: -10.9333, y: 63.1201, w: 98.9744, h: 19.9237 }, final: { x: 60.5891, y: 72.0936 }, finalRotation: -47.64 },
+        { src: 'assets/food/tawook-3-piece-1.webp', rect: { x: -7.8564, y: 10.1135, w: 92.8205, h: 15.6339 }, final: { x: 21.9327, y: 35.8347 }, finalRotation: -47.64 },
+        { src: 'assets/food/tawook-3-piece-2.webp', rect: { x: -3.7538, y: 21.2631, w: 84.6154, h: 17.1592 }, final: { x: 30.7755, y: 42.9459 }, finalRotation: -47.64 },
+        { src: 'assets/food/tawook-3-piece-3.webp', rect: { x: -7.0872, y: 33.7245, w: 91.2821, h: 20.9724 }, final: { x: 36.9255, y: 53.4168 }, finalRotation: -47.64 },
+        { src: 'assets/food/tawook-3-piece-4.webp', rect: { x: -10.4205, y: 49.4652, w: 97.9487, h: 15.4433 }, final: { x: 49.1327, y: 62.4792 }, finalRotation: -47.64 },
+        { src: 'assets/food/tawook-3-piece-5.webp', rect: { x: -10.9333, y: 60.4509, w: 98.9744, h: 19.9237 }, final: { x: 60.5891, y: 72.0936 }, finalRotation: -47.64 },
       ],
     },
     'chicken': {
