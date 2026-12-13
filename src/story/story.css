@@ -135,3 +135,6 @@
   .story-bg__sparks { display: none; }
 }
 }
+@layer components {
+.story-name { font-weight: 600; color: var(--sb-ember); }
+}

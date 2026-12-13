@@ -10,6 +10,10 @@ import { SiteFooter } from '../components/Sections'
  * Our Story: a scroll-told journey. A route line runs down the page; each stop (country / restaurant)
  * lights up as you reach it, and at the end everything it gave him lands on one grill — Sindibad.
  */
+/** Haidar's name stands out a little wherever it appears in the text. */
+const withName = (text: string) =>
+  text.split(/(Haidar)/).map((part, i) => (part === 'Haidar' ? <strong key={i} className="story-name">{part}</strong> : part))
+
 export default function StoryPage() {
   const root = useRef<HTMLDivElement>(null)
 
@@ -86,7 +90,7 @@ export default function StoryPage() {
         <h1 className="story-hero__title" data-story-title>
           {story.title.split('. ').map((t, i, all) => <span key={i} className={i === 0 ? 'is-accent' : undefined}>{t}{i < all.length - 1 ? '.' : ''}</span>)}
         </h1>
-        <p className="story-hero__lead" data-story-lead>{story.lead}</p>
+        <p className="story-hero__lead" data-story-lead>{withName(story.lead)}</p>
         <span className="story-cue" data-story-cue aria-hidden="true"><span /></span>
       </section>
 
@@ -102,7 +106,7 @@ export default function StoryPage() {
               <div className="story-stop__body">
                 <p className="story-stop__chapter" data-in>Chapter {i + 1} · {ch.title}</p>
                 <h2 className="story-stop__place" data-place>{ch.place}</h2>
-                <p className="story-stop__text" data-in>{ch.text}</p>
+                <p className="story-stop__text" data-in>{withName(ch.text)}</p>
                 <p className="story-stop__gave" data-in><span>He brought</span> {ch.gave}</p>
               </div>
             </li>
@@ -118,7 +122,7 @@ export default function StoryPage() {
         <span className="story-final__plus" aria-hidden="true">=</span>
         <img className="story-final__logo" data-final-logo src={assets.logo} alt="Sindibad BBQ & Grill" width={imageSize.logo[0]} height={imageSize.logo[1]} loading="lazy" />
         <h2 className="story-final__title" data-final-in>{story.final.title}</h2>
-        <p className="story-final__text" data-final-in>{story.final.text}</p>
+        <p className="story-final__text" data-final-in>{withName(story.final.text)}</p>
         <div data-final-in><a className="order-button" href={story.final.cta.href}>{story.final.cta.label}</a></div>
       </section>
 
