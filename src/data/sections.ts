@@ -6,13 +6,13 @@
 /** PLACEHOLDER sample reviews — replace with real customer reviews (e.g. from Google). */
 export const testimonials = {
   title: 'What our customers say',
-  sampleNote: 'Sample reviews — replace with real ones',
+  sampleNote: 'Sample reviews, replace with real ones',
   items: [
     { quote: 'The half chicken is unreal. Crispy skin, tender inside, and that garlic sauce.', name: 'Sample guest', meta: 'Google review', rating: 5 },
     { quote: 'Best shish tawook in Kingston. Generous plates and always fresh off the grill.', name: 'Sample guest', meta: 'Google review', rating: 5 },
     { quote: 'You can smell the charcoal from the street. The kebab plate is my go-to.', name: 'Sample guest', meta: 'Google review', rating: 5 },
     { quote: 'Friendly staff, fast service and the rice is perfect every single time.', name: 'Sample guest', meta: 'Google review', rating: 5 },
-    { quote: 'Catered our office lunch — everyone asked where the food was from.', name: 'Sample guest', meta: 'Google review', rating: 5 },
+    { quote: 'Catered our office lunch and everyone asked where the food was from.', name: 'Sample guest', meta: 'Google review', rating: 5 },
   ],
 }
 
@@ -24,13 +24,13 @@ export const loyalty = {
   perks: ['A stamp with every plate', 'A treat on your birthday', 'Members-only offers'],
   stamps: 6,
   filled: 3,
-  reward: 'Discount', // PLACEHOLDER — owner sets the amount, e.g. '20% off'
+  reward: 'Discount', // PLACEHOLDER: owner sets the amount, e.g. '20% off'
   cta: { label: 'Join the club', href: '#loyalty' }, // PLACEHOLDER link
 }
 
 export const catering = {
   title: 'Catering & events',
-  copy: 'From office lunches to weddings, we bring the charcoal grill to you — trays of skewers, chicken, rice and all the sides.',
+  copy: 'From office lunches to weddings, we bring the charcoal grill to you: trays of skewers, chicken, rice and all the sides.',
   tags: ['Office lunches', 'Weddings', 'Family gatherings', 'Eid & celebrations'],
   cta: { label: 'Plan your event', href: 'tel:+16130000000' }, // PLACEHOLDER phone
   secondary: { label: 'Email us', href: 'mailto:hello@example.com' }, // PLACEHOLDER email

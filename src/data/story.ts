@@ -5,7 +5,7 @@
 export const story = {
   kicker: 'Our story',
   title: 'One grill. A lifetime of kitchens.',
-  lead: 'Sindibad is Haidar’s story — every city he cooked in and every kitchen he learned from, brought together on one charcoal grill in Kingston.',
+  lead: 'Sindibad is Haidar’s story. Every city he cooked in and every kitchen he learned from, brought together on one charcoal grill in Kingston.',
   chapters: [
     {
       place: 'Iraq',
@@ -16,7 +16,7 @@ export const story = {
     {
       place: 'Lebanon',
       title: 'Learning the trade',
-      text: 'In Lebanon he started cooking for a living — busy kitchens, long shifts, and the discipline that comes with them.',
+      text: 'In Lebanon he started cooking for a living: busy kitchens, long shifts, and the discipline that comes with them.',
       gave: 'The craft',
     },
     {
@@ -34,13 +34,13 @@ export const story = {
     {
       place: 'Manousheh',
       title: 'His first restaurant',
-      text: 'He opened a manousheh bakery of his own — and learned what it takes to run a restaurant here, from the oven to the front counter.',
+      text: 'He opened a manousheh bakery of his own and learned what it takes to run a restaurant here, from the oven to the front counter.',
       gave: 'The know-how',
     },
   ],
   final: {
     title: 'Everything, on one grill.',
-    text: 'Sindibad is where it all comes together. Named after the traveller of the old stories — because this food has travelled as far as Haidar has.',
+    text: 'Sindibad is where it all comes together. Named after the traveller of the old stories, because this food has travelled as far as Haidar has.',
     cta: { label: 'Taste the story', href: './order' },
   },
 }
