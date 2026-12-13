@@ -2466,3 +2466,9 @@ html.lenis, html.lenis body { height: auto; }
 }
 .header-layer.is-solid::before { opacity: 1; }
 }
+
+/* phone number in the menus: a small handset icon makes it read as "call us" */
+@layer components {
+.nav-phone { display: inline-flex !important; align-items: center; gap: 0.45em; }
+.phone-ico { width: 0.85em; height: 0.85em; flex: none; fill: var(--sb-ember); }
+}
