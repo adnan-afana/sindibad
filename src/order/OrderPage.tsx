@@ -239,7 +239,7 @@ export default function OrderPage() {
         <nav className="op-bar__links" aria-label="Site">
           <a href="./">Home</a>
           <a href="./story">Our Story</a>
-          <a href={contact.phoneHref}>{contact.phone}</a>
+          <a className="nav-phone" href={contact.phoneHref}><svg className="phone-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" /></svg>{contact.phone}</a>
         </nav>
         {/* only when there is something in the order (the full-width bar at the bottom does the same) */}
         {count > 0 && (
@@ -255,7 +255,7 @@ export default function OrderPage() {
           <nav className="op-drop" aria-label="Site">
             <a href="./">Home</a>
             <a href="./story">Our Story</a>
-            <a href={contact.phoneHref}>{contact.phone}</a>
+            <a className="nav-phone" href={contact.phoneHref}><svg className="phone-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" /></svg>{contact.phone}</a>
           </nav>
         )}
       </header>
@@ -413,7 +413,7 @@ export default function OrderPage() {
             {fee > 0 && (
               <div className="op-sum op-sum--small"><span>Delivery</span><span>{money(fee)}</span></div>
             )}
-            {error && <p className="op-error" role="alert">{error} <a href={contact.phoneHref}>{contact.phone}</a></p>}
+            {error && <p className="op-error" role="alert">{error} <a className="nav-phone" href={contact.phoneHref}><svg className="phone-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" /></svg>{contact.phone}</a></p>}
             <button type="button" className="order-button op-pay" onClick={checkout} disabled={busy}>
               {busy ? 'Opening payment…' : `Pay ${money(total)}`}
             </button>
