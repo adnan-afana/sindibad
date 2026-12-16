@@ -59,6 +59,33 @@ export function Testimonials() {
   )
 }
 
+/** The Sindibad Rewards stamp card (home page and the Rewards page). */
+export function StampCard({ filled, name }: { filled: number; name?: string }) {
+  const total = loyalty.stamps
+  const left = total - filled - 1
+  return (
+    <div className="club__card" data-club-card aria-label={`Stamp card: ${filled} of ${total - 1} stamps`}>
+      <span className="club__watermark" aria-hidden="true">Sindibad</span>
+      <div className="club__card-head">
+        <img src={assets.logo} alt="" width={514} height={236} loading="lazy" decoding="async" />
+        <span>{name ?? loyalty.ghost}</span>
+      </div>
+      <div className="club__stamps">
+        {Array.from({ length: total }, (_, i) => {
+          const last = i === total - 1
+          const lit = i < filled
+          return (
+            <span key={i} className={`coal ${lit ? 'coal--lit' : ''} ${last ? 'coal--free' : ''}`}>
+              {last ? <b>{loyalty.reward}</b> : lit ? <img src={assets.logoFlame} alt="" width={100} height={71} loading="lazy" decoding="async" data-coal-flame /> : <i>{i + 1}</i>}
+            </span>
+          )
+        })}
+      </div>
+      <p className="club__card-foot">{filled} / {total - 1} · {left > 0 ? `discount in ${left}` : 'discount ready'}</p>
+    </div>
+  )
+}
+
 export function Loyalty() {
   return (
     <section className="section club" id="loyalty" aria-labelledby="club-title" data-club>
@@ -74,25 +101,7 @@ export function Loyalty() {
           </ul>
           <div data-reveal><a className="order-button" href={loyalty.cta.href}>{loyalty.cta.label}</a></div>
         </div>
-        <div className="club__card" data-club-card aria-label={`Stamp card: ${loyalty.filled} of ${loyalty.stamps} stamps`}>
-          <span className="club__watermark" aria-hidden="true">Sindibad</span>
-          <div className="club__card-head">
-            <img src={assets.logo} alt="" width={514} height={236} loading="lazy" decoding="async" />
-            <span>{loyalty.ghost}</span>
-          </div>
-          <div className="club__stamps">
-            {Array.from({ length: loyalty.stamps }, (_, i) => {
-              const last = i === loyalty.stamps - 1
-              const lit = i < loyalty.filled
-              return (
-                <span key={i} className={`coal ${lit ? 'coal--lit' : ''} ${last ? 'coal--free' : ''}`}>
-                  {last ? <b>{loyalty.reward}</b> : lit ? <img src={assets.logoFlame} alt="" width={100} height={71} loading="lazy" decoding="async" data-coal-flame /> : <i>{i + 1}</i>}
-                </span>
-              )
-            })}
-          </div>
-          <p className="club__card-foot">{loyalty.filled} / {loyalty.stamps - 1} · {loyalty.stamps - loyalty.filled - 1 > 0 ? `discount in ${loyalty.stamps - loyalty.filled - 1}` : 'discount ready'}</p>
-        </div>
+        <StampCard filled={loyalty.filled} />
       </div>
     </section>
   )
