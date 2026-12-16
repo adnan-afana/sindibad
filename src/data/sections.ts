@@ -25,7 +25,7 @@ export const loyalty = {
   stamps: 6,
   filled: 3,
   reward: 'Discount', // PLACEHOLDER: owner sets the amount, e.g. '20% off'
-  cta: { label: 'Join the club', href: '#loyalty' }, // PLACEHOLDER link
+  cta: { label: 'Join the club', href: './rewards' },
 }
 
 export const catering = {
