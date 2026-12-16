@@ -11,6 +11,6 @@ export default defineConfig({
   build: {
     assetsDir: 'static',
     // pages: the site, the Order page and Our Story
-    rollupOptions: { input: { main: resolve(__dirname, 'index.html'), order: resolve(__dirname, 'order.html'), story: resolve(__dirname, 'story.html') } },
+    rollupOptions: { input: { main: resolve(__dirname, 'index.html'), order: resolve(__dirname, 'order.html'), story: resolve(__dirname, 'story.html'), rewards: resolve(__dirname, 'rewards.html') } },
   },
 })
