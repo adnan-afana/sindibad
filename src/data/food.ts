@@ -27,12 +27,12 @@ export const food: FoodLayout = {
     },
     'kebab-4': {
       dish: 'kebab',
-      canvasWidth: 16.2727,
-      canvasAspect: 1013 / 179,
+      canvasWidth: 19.3636,
+      canvasAspect: 1084 / 213, // mirrored copy of kebab-3
       metal: "assets/food/kebab-4-metal.webp",
       rotation: -45.58,
       pieces: [
-        { src: 'assets/food/kebab-4-piece-1.webp', rect: { x: -1.0559, y: 13.2251, w: 104.4693, h: 72.0632 }, final: { x: 42.2836, y: 56.863 }, finalRotation: -45.58 },
+        { src: 'assets/food/kebab-4-piece-1.webp', rect: { x: -2.9719, y: 13.3118, w: 103.7559, h: 71.8635 }, final: { x: 42.2836, y: 56.863 }, finalRotation: -45.58 },
       ],
     },
     'tawook-2': {
