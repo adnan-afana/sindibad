@@ -2472,3 +2472,19 @@ html.lenis, html.lenis body { height: auto; }
 .nav-phone { display: inline-flex !important; align-items: center; gap: 0.45em; }
 .phone-ico { width: 0.85em; height: 0.85em; flex: none; fill: var(--sb-ember); }
 }
+
+/* Tablets held upright (and other tall screens wider than a phone): show the whole grill instead of
+   cropping it to cover the screen, with the headline right under it; the pair is centred under the header. */
+@media (width >= 768px) and (max-aspect-ratio: 1/1) {
+  .hero { --g-w: 124cqw; --g-h: calc(var(--g-w) * 0.5628 * 0.9); --g-top: max(80px, calc(80px + (100cqh - 80px - var(--g-h) - 230px) * 0.5)); }
+  .grill-stage {
+    --stage-w: var(--g-w);
+    top: var(--g-top);
+    -webkit-mask-image: linear-gradient(transparent 0%, #000 12%, #000 86%, transparent 100%);
+    mask-image: linear-gradient(transparent 0%, #000 12%, #000 86%, transparent 100%);
+  }
+  .hero__intro {
+    bottom: auto;
+    top: calc(var(--g-top) + var(--g-h) + 8px);
+  }
+}
