@@ -45,8 +45,7 @@ export const contact = {
   phoneHref: 'tel:+16135452424',
   // PLACEHOLDER links — replace '#' with the restaurant's real profile URLs
   social: [
-    { id: 'facebook', label: 'Facebook', href: '#' },
-    { id: 'instagram', label: 'Instagram', href: '#' },
-    { id: 'tiktok', label: 'TikTok', href: '#' },
+    { id: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/share/1JZoTQR2Bc/' },
+    { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/sindibad.ca' },
   ] as const,
 }
