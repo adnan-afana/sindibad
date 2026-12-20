@@ -14,6 +14,6 @@ export const grillLayout: GrillLayout = {
     'tawook-2': { box: { left: 44.683, top: 26.899, width: 5.311, height: 46.0956 }, axis: 5.16 },
     'tawook-3': { box: { left: 51.0126, top: 27.0946, width: 4.7931, height: 45.8108 }, axis: 1.06 },
     'tawook-1': { box: { left: 37.68, top: 27.6408, width: 5.262, height: 45.6748 }, axis: 13.45 },
-    'chicken': { box: { left: 12.0215, top: 30.1052, width: 20.933, height: 31.6068 }, axis: -4 },
+    'chicken': { box: { left: 14.955, top: 28.665, width: 15.07, height: 34.49 }, axis: 0 },
   },
 }

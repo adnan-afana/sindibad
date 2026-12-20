@@ -65,13 +65,13 @@ export const food: FoodLayout = {
     },
     'chicken': {
       dish: 'chicken',
-      canvasWidth: 109.5455,
-      canvasAspect: 515 / 720,
+      canvasWidth: 82.0075,
+      canvasAspect: 721 / 560,
       metal: null,
-      rotation: 5,
+      rotation: -35, // stands upright on the grill, lies down on the plate
       plateScale: 0.6, // sized to the rice, sitting on top of it
       pieces: [
-        { src: 'assets/food/chicken-piece-1.webp', rect: { x: 0.0, y: 0.0, w: 100.0, h: 100.0 }, final: { x: 40, y: 61 }, finalRotation: 5 },
+        { src: 'assets/food/chicken-piece-1.webp', rect: { x: 0.0, y: 0.0, w: 100.0, h: 100.0 }, final: { x: 40, y: 61 }, finalRotation: -35 },
       ],
     },
   },
