@@ -173,6 +173,7 @@ export function SiteFooter() {
       <div className="site-footer__bar">
         <span>© {new Date().getFullYear()} Sindibad BBQ &amp; Grill</span>
         <span>{halal.title}</span>
+        <a className="site-footer__credit" href="https://prefss.com" target="_blank" rel="noopener">Website by <b>Prefss</b></a>
       </div>
     </footer>
   )
