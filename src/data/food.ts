@@ -66,7 +66,7 @@ export const food: FoodLayout = {
     'chicken': {
       dish: 'chicken',
       canvasWidth: 109.5455,
-      canvasAspect: 1024 / 1205,
+      canvasAspect: 515 / 720,
       metal: null,
       rotation: 5,
       plateScale: 0.6, // sized to the rice, sitting on top of it
