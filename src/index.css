@@ -2488,3 +2488,18 @@ html.lenis, html.lenis body { height: auto; }
     top: calc(var(--g-top) + var(--g-h) + 8px);
   }
 }
+
+/* Tablets held upright: three plates per row, as big as the width allows, with larger text. */
+@media (width >= 768px) and (max-aspect-ratio: 1/1) {
+  .plates { padding-inline: 14px; }
+  .plates__grid { gap: 12px; }
+  .plate-card__plate { width: 100%; }
+  .plate-card__body h3 { font-size: 3.7vw; }
+  .plate-card__description { font-size: 1.85vw; }
+  .plate-card__price { font-size: 2.4vw; }
+  .plate-card__cta { font-size: 1.9vw; }
+}
+
+.site-footer__credit { color: inherit; text-decoration: none; transition: color 0.2s; }
+.site-footer__credit b { font-weight: 600; color: rgba(248, 242, 233, 0.7); transition: color 0.2s; }
+.site-footer__credit:hover, .site-footer__credit:hover b { color: var(--sb-ember); }
